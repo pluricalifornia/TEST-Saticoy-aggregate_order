@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saticoy Food Hub Aggregate Order — SoCal Buyers Club Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ultra&family=Libre+Franklin:wght@400;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F9F4E7;
+    --ink:#251F17;
+    --pacific:#215064;
+    --pacific-deep:#153A4A;
+    --citrus:#E48519;
+    --berry:#A93226;
+    --leaf:#4A6B3A;
+    --line:#DCD2B8;
+    --mono:'Courier Prime',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  body{background:var(--paper);color:var(--ink);font:16px/1.55 'Libre Franklin',system-ui,sans-serif;padding:20px 16px 150px}
+  .sheet{max-width:960px;margin:0 auto}
+
+  /* ── citrus-crate masthead ── */
+  .label{border:3px solid var(--pacific-deep);background:var(--pacific);color:var(--paper);padding:6px}
+  .label-inner{border:2px solid var(--paper);padding:26px 24px 20px;text-align:center;position:relative;overflow:hidden}
+  .sunburst{position:absolute;inset:-40% -10% auto;height:200%;width:120%;opacity:.14;pointer-events:none}
+  .label-eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--citrus);position:relative}
+  .label h1{font-family:'Ultra',serif;font-weight:400;font-size:clamp(25px,5.2vw,42px);line-height:1.1;margin:10px 0 8px;text-transform:uppercase;position:relative;letter-spacing:.01em}
+  .label h1 em{font-style:normal;color:var(--citrus)}
+  .label-sub{font-size:14px;max-width:60ch;margin:0 auto;color:#EFE8D3;position:relative}
+  .label-strip{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:16px;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;position:relative}
+  .label-strip span{border-top:1px solid rgba(249,244,231,.4);padding-top:6px}
+
+  /* ── language toggle ── */
+  .langbar{position:absolute;top:10px;right:10px;z-index:6;display:flex;gap:0;font-family:var(--mono);font-size:12px}
+  .langbar button{padding:5px 10px;border:1.5px solid var(--paper);background:transparent;color:var(--paper);cursor:pointer;font:700 12px var(--mono);letter-spacing:.06em}
+  .langbar button.on{background:var(--citrus);color:var(--pacific-deep);border-color:var(--citrus)}
+  .langbar button:first-child{border-right:none}
+
+  .howto{border:1px solid var(--line);border-left:5px solid var(--citrus);background:#FDFAF1;padding:16px 18px;margin:22px 0;font-size:14.5px}
+  .howto b{color:var(--pacific)}
+
+  h2{font-family:'Ultra',serif;font-weight:400;font-size:21px;color:var(--pacific-deep);margin:34px 0 6px;text-transform:uppercase;letter-spacing:.02em}
+  h2 small{display:block;font-family:'Libre Franklin';font-size:13px;text-transform:none;letter-spacing:0;color:#6b6552;font-weight:400;margin-top:3px}
+  .rule{height:3px;background:linear-gradient(90deg,var(--citrus) 0 60px,var(--line) 60px);margin:6px 0 16px}
+
+  /* ── basis toggle (example crates only) ── */
+  .basisbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;font-size:13.5px}
+  .basisbar .blabel{font-weight:700;color:var(--pacific-deep)}
+  .basisbar label{border:1.5px solid var(--pacific-deep);padding:6px 12px;cursor:pointer;font-family:var(--mono);font-size:12.5px;background:#FDFAF1;display:inline-flex;gap:6px;align-items:center}
+  .basisbar label:has(input:checked){background:var(--citrus);font-weight:700}
+  .basisbar input{accent-color:var(--pacific-deep)}
+
+  /* ── example crates ── */
+  .exgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  .excard{border:1.5px solid var(--pacific-deep);background:#FDFAF1;display:flex;flex-direction:column}
+  .excard h3{font-family:'Ultra',serif;font-weight:400;background:var(--pacific);color:var(--paper);padding:9px 12px;font-size:16px;letter-spacing:.02em}
+  .excard h3 em{font-style:normal;color:var(--citrus)}
+  .exbody{padding:12px 13px;display:flex;flex-direction:column;gap:9px;flex:1}
+  .exwhy{font-size:13px;color:#4c4636}
+  .exlist{font-family:var(--mono);font-size:12px;line-height:1.6;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:8px 0;color:#3d382b}
+  .exmath{font-size:13px;margin-top:auto}
+  .exmath b.p{font-size:17px;color:var(--pacific-deep)}
+  .exmath .sv{color:var(--leaf);font-weight:700}
+  .exmath .prem{color:var(--berry);font-weight:700}
+  .exload{margin:0 13px 13px;padding:9px;border:1.5px solid var(--pacific-deep);background:var(--citrus);color:var(--pacific-deep);font:700 13px 'Libre Franklin';cursor:pointer;text-transform:uppercase;letter-spacing:.05em}
+  .exload:hover{background:#F09A33}
+  .exnote{font-size:12.5px;color:#6b6552;margin-top:10px}
+
+  /* ── form fields ── */
+  form{margin-top:8px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+  .fld{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+  .fld label{font-size:13px;font-weight:700;color:var(--pacific-deep)}
+  .fld label small{font-weight:400;color:#6b6552}
+  .fld input,.fld select,.fld textarea{padding:10px;border:1.5px solid var(--line);background:#fff;font:15px 'Libre Franklin';color:var(--ink)}
+  .fld input:focus,.fld select:focus,.fld textarea:focus,.qty:focus{outline:3px solid var(--citrus);outline-offset:1px}
+
+  /* ── catalog ledger ── */
+  .cat h3{font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;background:var(--pacific-deep);color:var(--citrus);padding:7px 12px;margin-top:18px}
+  .colhead,.row{display:grid;grid-template-columns:minmax(135px,1.9fr) .8fr 1.1fr .85fr .85fr 62px;gap:9px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line)}
+  .colhead{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6b6552;border-bottom:2px solid var(--pacific-deep);position:sticky;top:0;background:var(--paper);z-index:5}
+  .row{background:#FDFAF1}
+  .row:nth-child(even){background:#F6F0DE}
+  .pname label{font-weight:600;font-size:14px;cursor:pointer}
+  .pname small{display:block;font-size:11.5px;color:#6b6552}
+  .pname .farm{color:var(--berry);font-weight:600}
+  .price{font-family:var(--mono);font-size:13px}
+  .price b{font-size:14px}
+  .price.bulk small.perunit{display:block;color:var(--leaf);font-weight:700}
+  .price .note{display:block;font-size:11px;color:var(--citrus);font-weight:700}
+  .retail{font-family:var(--mono);font-size:12.5px;color:#5a543f}
+  .retail small{display:block;font-size:10.5px;color:#8a836a;font-family:'Libre Franklin'}
+  .retail .rb{display:none}
+  .qty{width:100%;padding:9px 6px;border:1.5px solid var(--pacific-deep);background:#fff;font:700 15px var(--mono);text-align:center}
+  .qty.has-qty{background:var(--citrus);border-color:var(--pacific-deep)}
+  .bulkstatus{grid-column:1 / -1;display:none;font-size:12.5px;padding:7px 10px;border-left:4px solid var(--line);background:#F3ECD6;color:#4c4636}
+  .bulkstatus.on{display:block}
+  .bulkstatus.full{border-left-color:var(--leaf);background:#EAF0DF;color:#33491f}
+  @media(max-width:760px){
+    .colhead{display:none}
+    .row{grid-template-columns:1fr 1fr 78px;grid-template-areas:"n n q" "i b q" "o c q"}
+    .pname{grid-area:n}.price.ind{grid-area:i}.price.bulk{grid-area:b}.retail.org{grid-area:o}.retail.conv{grid-area:c}.qty{grid-area:q}
+    .bulkstatus{grid-area:auto;grid-column:1 / -1}
+    .retail .rb{display:inline;font-weight:700;color:#6b6552}
+  }
+
+  /* ── add-ons ── */
+  details.addons{border:1.5px solid var(--pacific-deep);background:#FDFAF1;margin-top:14px}
+  details.addons summary{cursor:pointer;padding:12px 14px;font-weight:700;color:var(--pacific-deep);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  details.addons summary .asum{font-family:var(--mono);font-weight:700;color:var(--berry)}
+  .addons-note{font-size:13px;color:#4c4636;padding:0 14px 10px}
+  .arow{display:grid;grid-template-columns:minmax(140px,2fr) 1fr 70px;gap:10px;align-items:center;padding:7px 14px;border-top:1px dashed var(--line);font-size:14px}
+
+  /* ── packing-slip math panel ── */
+  .slip{border:1.5px solid var(--pacific-deep);background:#FFFDF6;margin-top:14px;position:relative}
+  .slip:before,.slip:after{content:"";position:absolute;left:0;right:0;height:8px;background:radial-gradient(circle at 6px 4px,var(--paper) 4px,transparent 4.5px) repeat-x;background-size:14px 8px}
+  .slip:before{top:-5px}
+  .slip:after{bottom:-5px;transform:scaleY(-1)}
+  .slip h4{font-family:var(--mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--paper);background:var(--pacific);padding:8px 14px}
+  .mrow{display:flex;justify-content:space-between;gap:12px;padding:7px 14px;border-bottom:1px dashed var(--line);font-size:14px;font-family:var(--mono)}
+  .mrow span:first-child{font-family:'Libre Franklin';font-size:13.5px}
+  .mrow.big{font-weight:700;background:#F3ECD6}
+  .mrow .neg{color:var(--berry)}
+  .mrow .pos{color:var(--leaf)}
+  .mrow.save span:last-child{font-weight:700}
+  .mrow.save span.pos{color:var(--leaf)}
+  .mrow.save span.neg{color:var(--berry)}
+  .slipfoot{font-size:12.5px;color:#6b6552;padding:10px 14px}
+
+  .msg{display:none;padding:13px 15px;margin-top:14px;font-size:14.5px;border:1.5px solid}
+  .msg.on{display:block}
+  #msg-ok{border-color:var(--leaf);background:#EAF0DF;color:#33491f}
+  #msg-err{border-color:var(--berry);background:#F6E3DF;color:#7c1f14}
+
+  .foot{font-size:12px;color:#6b6552;margin-top:26px;border-top:2px solid var(--pacific-deep);padding-top:10px;font-family:var(--mono)}
+
+  /* ── sticky tally bar ── */
+  .bar{position:fixed;left:0;right:0;bottom:0;background:var(--pacific-deep);color:var(--paper);padding:10px 14px;z-index:50;box-shadow:0 -3px 12px rgba(21,58,74,.35)}
+  .bar-in{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .stat{font-family:var(--mono);font-size:12px;line-height:1.35}
+  .stat b{display:block;font-size:15px;color:var(--citrus)}
+  .bar button{margin-left:auto;padding:11px 20px;border:2px solid var(--citrus);background:var(--citrus);color:var(--pacific-deep);font:700 14px 'Libre Franklin';cursor:pointer;text-transform:uppercase;letter-spacing:.05em}
+  .bar button:hover{background:#F09A33}
+  .bar button:disabled{opacity:.6;cursor:wait}
+  .bar-note{width:100%;font-size:11px;color:#B8CBD3}
+  @media(max-width:700px){.stat{font-size:11px}.stat b{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header class="label">
+    <div class="label-inner">
+      <div class="langbar" role="group" aria-label="Language / Idioma">
+        <button type="button" id="lang-en" class="on">EN</button><button type="button" id="lang-es">ES</button>
+      </div>
+      <svg class="sunburst" viewBox="0 0 600 300" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+        <g fill="#F9F4E7">
+          <circle cx="300" cy="150" r="34"/>
+          <g id="rays"></g>
+        </g>
+      </svg>
+      <div class="label-eyebrow" data-i18n="eyebrow">Saticoy Food Hub · Ventura County Farm Direct</div>
+      <h1 data-i18n="h1">Aggregate <em>Order</em> Sheet</h1>
+      <p class="label-sub" data-i18n="sub">One order per buyers club. We pool demand across Southern California clubs to fill full wholesale cases from the hub's farms in Saticoy, Oxnard, Santa Paula &amp; the Ventura coast. All Saticoy Food Hub producers grow organically.</p>
+      <div class="label-strip">
+        <span data-i18n="strip1">100% Organically Grown</span>
+        <span data-i18n="strip2">Local Small Farms</span>
+        <span data-i18n="strip3">Prices: July list</span>
+        <span data-i18n="strip4">Store refs: Ralphs organic · Food 4 Less conventional</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="howto" data-i18n="howto">
+    <b>Coordinators only:</b> this sheet submits club-level totals. Your club takes orders from its own members first — members cast individual orders on the member order sheet, which pools them automatically. Then submit your club's combined totals here: box counts plus the item totals your members voted for — <b>these votes are what form the box</b>. The hub sells by the wholesale case, so quantities from every club are pooled to fill cases; the price per box emerges from that math: total cost of the collective purchase divided by total boxes. Votes that don't reach a full case either round up, ride the cross-club pool, or get trimmed by the aggregator.
+  </div>
+
+  <h2 data-i18n="h2ex">Example Crates <small>Compositions built from the July list — load one, then scale to your club (per-box qty × box count).</small></h2>
+  <div class="rule"></div>
+
+  <div class="basisbar">
+    <span class="blabel" data-i18n="blabel">Show example crates vs:</span>
+    <label><input type="radio" name="basis" value="org" checked> <span data-i18n="borg">Organic — Ralphs</span></label>
+    <label><input type="radio" name="basis" value="conv"> <span data-i18n="bconv">Conventional — Food 4 Less</span></label>
+  </div>
+
+  <div class="exgrid">
+
+    <div class="excard">
+      <h3 data-i18n="c1t">The Skeptic's <em>Crate</em></h3>
+      <div class="exbody">
+        <p class="exwhy" data-i18n="c1w">The savings maximizer: every item here beats even Food 4 Less conventional shelf prices — bell peppers at well under store rate, romaine, heirloom tomatoes at $3/lb, artichokes, avocados, blueberries. Against Ralphs organic, the like-for-like fight for organically grown produce, the gap more than doubles.</p>
+        <p class="exlist" data-i18n="c1l">2 lb red bell pepper · 2 lb green bell pepper · 1 pt blueberries · 3 romaine · 1 green leaf lettuce · 2 lb cucumber · 2 lb yellow onion · 2 artichokes · 2 lb Gwen avocado · 1 Salanova lettuce · 2 lb heirloom tomato · 1 mint</p>
+        <p class="exmath"><b class="p">$33.64</b><span data-i18n="perbox">/box est. at farm rates</span> · <span id="ex-skeptic-ref"></span></p>
+      </div>
+      <button type="button" class="exload" data-ex="skeptic" data-i18n="load">Load this crate</button>
+    </div>
+
+    <div class="excard">
+      <h3 data-i18n="c2t">La Canasta <em>Latina</em></h3>
+      <div class="exbody">
+        <p class="exwhy" data-i18n="c2w">Latino kitchen staples — cucumber, romaine, avocados, limes, strawberries, cilantro, peppers, white onion, broccoli — weighted toward the items where the farms beat even the discount grocer. Organically grown, and cheaper than Food 4 Less conventional on the whole basket.</p>
+        <p class="exlist" data-i18n="c2l">2 lb cucumber · 3 romaine · 2 lb Hass avocado · 2 lb limes · 1 pt strawberries · 2 cilantro · 2 lb green bell pepper · 1 lb red bell pepper · 2 lb white onion · 1 lb broccoli</p>
+        <p class="exmath"><b class="p">$28.26</b><span data-i18n="perbox2">/box est. at farm rates</span> · <span id="ex-latina-ref"></span></p>
+      </div>
+      <button type="button" class="exload" data-ex="latina" data-i18n="load2">Load this crate</button>
+    </div>
+
+    <div class="excard">
+      <h3 data-i18n="c3t">The Ventura <em>Weekly</em></h3>
+      <div class="exbody">
+        <p class="exwhy" data-i18n="c3w">A full week of everyday cooking — potatoes, onions, greens, broccoli, corn, tomatoes. Against Ralphs organic, farm-direct staples win. Against a discount grocer's conventional produce they don't, and the toggle shows that gap without spin.</p>
+        <p class="exlist" data-i18n="c3l">3 lb red potato · 2 lb onions · 1 bch carrots · 1 bch kale · 1 romaine · 2 lb broccoli · 1 celery · 2 lb roma tomatoes · 2 cilantro · 2 lb zucchini · 1 bch spinach · 3 ears corn</p>
+        <p class="exmath"><b class="p">$34.45</b><span data-i18n="perbox3">/box est. at farm rates</span> · <span id="ex-weekly-ref"></span></p>
+      </div>
+      <button type="button" class="exload" data-ex="weekly" data-i18n="load3">Load this crate</button>
+    </div>
+
+    <div class="excard">
+      <h3 data-i18n="c4t">The Pantry <em>Pool</em></h3>
+      <div class="exbody">
+        <p class="exwhy" data-i18n="c4w">Why pooling exists: Heritage Honey's case rate ($5.83/1-lb jar vs. $7.72 for Ralphs organic per 16 oz) requires buying 12 jars at once — no household does that, a pool does. The honey jars and pastured eggs beat Ralphs organic; the artisan jam and heritage-wheat flour are a premium on any basis, priced here without spin.</p>
+        <p class="exlist" data-i18n="c4l">1 wildflower honey (1 lb) · 1 orange honey bear · 1 creamy lemon honey · 1 strawberry jam · 1 bag Sonora Oro flour (4 lb) · 1 dz multi-colored eggs</p>
+        <p class="exmath"><b class="p">$40.08</b><span data-i18n="perbox4">/box est. at farm rates</span> · <span id="ex-pantry-ref"></span></p>
+      </div>
+      <button type="button" class="exload" data-ex="pantry" data-i18n="load4">Load this crate</button>
+    </div>
+
+  </div>
+  <p class="exnote" data-i18n="exnote">Prices per box at farm rates. Store prices collected July 2026: organic at Ralphs (where Ralphs carries no organic version, their conventional shelf price is used and flagged per item) and conventional at Food 4 Less (regular non-promo, cheapest standard version). Where one store has no match, the other store's price is used as the reference and flagged. All store prices normalized to the hub's units — conversions and substitutions noted per item in the grid. Items neither store carries are counted at farm price, claiming no savings or premium. Quantities shown are per box — load one as the composition reference, then scale to your club in the grid below.</p>
+
+  <form id="agg-form" novalidate>
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+
+    <h2 data-i18n="h2club">Your Buyers Club</h2>
+    <div class="rule"></div>
+    <div class="grid2">
+      <div class="fld">
+        <label for="club" data-i18n="lclub">Buyers club</label>
+        <select id="club" name="Buyers Club" required>
+          <option value="" data-i18n="oclub">Select your club…</option>
+          <option>Ventura Buyers Club</option>
+          <option>Oxnard Buyers Club</option>
+          <option>Santa Paula–Fillmore Buyers Club</option>
+          <option>Ojai Valley Buyers Club</option>
+          <option>Camarillo–Thousand Oaks Buyers Club</option>
+          <option>Santa Barbara Buyers Club</option>
+          <option>Northeast LA Buyers Club</option>
+          <option>Long Beach Buyers Club</option>
+          <option>Inland Empire Buyers Club</option>
+          <option value="Other / new club" data-i18n="oother">Other / new club (name it in Notes)</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label for="hood" data-i18n="lhood">Neighborhood / city</label>
+        <input id="hood" name="Neighborhood" type="text">
+      </div>
+      <div class="fld">
+        <label for="cname" data-i18n="lname">Coordinator name</label>
+        <input id="cname" name="Coordinator" type="text" required>
+      </div>
+      <div class="fld">
+        <label for="cemail" data-i18n="lemail">Coordinator email</label>
+        <input id="cemail" name="Email" type="email" required>
+      </div>
+      <div class="fld">
+        <label for="cphone" data-i18n="lphone">Phone <small>(for delivery-day coordination)</small></label>
+        <input id="cphone" name="Phone" type="tel">
+      </div>
+      <div class="fld">
+        <label for="dday" data-i18n="lday">Preferred pickup / delivery day</label>
+        <select id="dday" name="Delivery day">
+          <option value="Wednesday" data-i18n="dwed">Wednesday</option>
+          <option value="Friday" data-i18n="dfri">Friday</option>
+          <option value="Saturday" data-i18n="dsat">Saturday</option>
+          <option value="Flexible" selected data-i18n="dflex">Flexible</option>
+        </select>
+      </div>
+    </div>
+
+    <h2 data-i18n="h2boxes">Boxes</h2>
+    <div class="rule"></div>
+    <div class="grid2">
+      <div class="fld">
+        <label for="boxes" data-i18n="lboxes">Boxes ordered <small>(club total — sets participant box count &amp; budget, not added to the contents total)</small></label>
+        <input id="boxes" class="qty-boxes" name="Boxes" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+      </div>
+      <div class="fld">
+        <label for="boxrate" data-i18n="lrate">Box rate for your math <small>($/box — sliding scale $15–$60, median $30; actual cost depends on the final pooled order)</small></label>
+        <input id="boxrate" class="qty-boxes" name="Box rate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="30">
+      </div>
+      <div class="fld">
+        <label for="collected" data-i18n="lcollected">Total collected for boxes <small>($ — what your members actually paid; used for the budget balance check below)</small></label>
+        <input id="collected" class="qty-boxes" name="Collected" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0">
+      </div>
+    </div>
+
+    <h2 data-i18n="h2cat">Box Contents — Your Members' Voted Totals <small>All items organically grown by the hub's farms. Both store references shown per item.</small></h2>
+    <div class="rule"></div>
+    <div class="colhead">
+      <div data-i18n="ch1">Item</div><div data-i18n="ch2">Farm price</div><div data-i18n="ch3">Wholesale case</div><div data-i18n="ch4">Organic (Ralphs)</div><div data-i18n="ch5">Conv (F4L)</div><div data-i18n="ch6">Qty</div>
+    </div>
+    <div id="catalog"></div>
+
+    <details class="addons">
+      <summary><span data-i18n="asummary">Add-Ons — Pay Individual to Include Anyway</span> <span class="asum" id="a-sum">0 items · $0.00</span></summary>
+      <p class="addons-note" data-i18n="anote">For items that were voted for but <b>didn't reach a full case</b>: members who still want them can opt in here at the farm per-unit rate, added to their specific box. These quantities are kept out of the case-pool math and savings figures.</p>
+      <div id="addons-catalog"></div>
+    </details>
+
+    <h2 data-i18n="h2math">Order Math &amp; Costs Saved</h2>
+    <div class="rule"></div>
+
+    <div class="slip">
+      <h4 data-i18n="slip1h">Packing Slip — every line, no hidden totals</h4>
+      <div class="mrow"><span id="m-boxes-label">Boxes: 0 × $30.00 (box budget)</span><span id="m-boxes">$0.00</span></div>
+      <div class="mrow"><span data-i18n="m1">Box contents at farm per-unit rates</span><span id="m-farm">$0.00</span></div>
+      <div class="mrow"><span data-i18n="m2">Box contents with your club's own full cases applied <small>(remainders estimated at per-unit rate, pending the pool)</small></span><span id="m-own">$0.00</span></div>
+      <div class="mrow"><span data-i18n="m3">Case savings your club unlocks on its own</span><span id="m-ownsave" class="pos">−$0.00</span></div>
+      <div class="mrow"><span data-i18n="m4">Add-ons at individual price (opt-in, didn't reach a case)</span><span id="m-extras">$0.00</span></div>
+      <div class="mrow big"><span data-i18n="m5">Estimated contents total (contents + add-ons — boxes budgeted separately)</span><span id="m-total">$0.00</span></div>
+      <div class="mrow"><span data-i18n="m6">Implied price per box — contents total ÷ boxes</span><span id="m-perbox">—</span></div>
+      <div class="mrow"><span data-i18n="m7">Money collected for boxes (entered above)</span><span id="m-collected">$0.00</span></div>
+      <div class="mrow"><span data-i18n="m8">Box budget balance (collected − boxes cost)</span><span id="m-balance">+$0.00</span></div>
+    </div>
+
+    <div class="slip">
+      <h4 data-i18n="slip2h">Store Comparison — box contents, both bases</h4>
+      <div class="mrow"><span data-i18n="s1">Store value — Ralphs organic (July 2026)</span><span id="s-retail-org">$0.00</span></div>
+      <div class="mrow"><span data-i18n="s2">Store value — Food 4 Less conventional (July 2026)</span><span id="s-retail-conv">$0.00</span></div>
+      <div class="mrow"><span data-i18n="s3">Farm-direct cost</span><span id="s-farm">$0.00</span></div>
+      <div class="mrow"><span data-i18n="s4">Full wholesale cases your club fills on its own</span><span id="s-cases">0</span></div>
+      <div class="mrow"><span data-i18n="s5">Units riding the cross-club pool (partial cases)</span><span id="s-pool-units">0</span></div>
+      <div class="mrow save"><span data-i18n="s6">Vs Ralphs organic, at farm rates</span><span id="s-save-org">$0.00</span></div>
+      <div class="mrow save"><span data-i18n="s7">Vs Food 4 Less conventional, at farm rates</span><span id="s-save-conv">$0.00</span></div>
+      <div class="slipfoot" data-i18n="slipfoot">These votes form the box: the implied price per box is the contents' cost divided by your box count — compare it against the rate you're charging on the sliding scale. The hub sells by the wholesale case: full cases your club fills are locked; partial cases ride the cross-club pool, and the aggregator confirms, rounds up, or trims what the pool doesn't fill. Store references (July 2026): organic at Ralphs — where no organic version is carried, their conventional shelf price is used and flagged per item; conventional at Food 4 Less — regular non-promo, cheapest standard version. Where one store has no match, the other store's price stands in and is flagged. All store prices converted to the hub's units, with substitution and conversion notes shown per item in the grid. Items neither store carries count at farm price, with no claimed savings or premium. A negative figure means that store is cheaper on this mix — the comparison runs both ways. Osorio wholesale tiers (20+ cases) are applied by the aggregator when the cross-club pool reaches them.</div>
+    </div>
+
+    <div class="fld" style="margin-top:16px">
+      <label for="notes" data-i18n="lnotes">Notes <small>Anything the aggregator should know (substitutions OK? pickup constraints? surplus distro plans?)</small></label>
+      <textarea id="notes" name="Notes" rows="3"></textarea>
+    </div>
+
+    <div id="msg-ok" class="msg" role="status" data-i18n="msgok">Order received. Your club's totals are in the pool — the aggregator will confirm final case pricing, the invoice, and your delivery window by email.</div>
+    <div id="msg-err" class="msg" role="alert" data-i18n="msgerr">The order didn't go through. Check that the coordinator email is filled in, then try again. If it keeps failing, email your totals to the aggregator directly.</div>
+
+    <p class="foot" data-i18n="foot">Farm prices: Saticoy Food Hub July product list. All Saticoy Food Hub producers grow organically (King &amp; King Ranch is certified organic). Hub fees are not included in these estimates and are billed by the aggregator if applicable. Store references collected July 2026 — organic: Ralphs (Ralphs conventional used and flagged where no organic is carried); conventional: Food 4 Less (regular non-promo, cheapest standard version); where one store has no match, the other store's price stands in, flagged per item. All store prices normalized to the hub's units; substitutions and package conversions noted per item. Limited quantities as noted per item — the aggregator confirms availability. Powered by the buyers club network.</p>
+
+    <div class="bar">
+      <div class="bar-in">
+        <div class="stat"><b id="t-boxes">0</b><span data-i18n="tb1">Boxes</span> · <span id="t-boxcost">$0.00</span> <span data-i18n="tb2">budget</span></div>
+        <div class="stat"><b id="t-items">0</b><span data-i18n="tb3">Box items</span></div>
+        <div class="stat"><b id="t-total">$0.00</b><span data-i18n="tb4">Contents total</span></div>
+        <div class="stat"><b id="t-save-org">$0.00</b><span data-i18n="tb5">Vs organic</span></div>
+        <div class="stat"><b id="t-save-conv">$0.00</b><span data-i18n="tb6">Vs conventional</span></div>
+        <button type="submit" id="send-btn" data-i18n="send">Submit club order</button>
+        <div class="bar-note" data-i18n="barnote">Contents total = voted contents with your club's own full cases + opt-in add-ons. Box budget (boxes × rate) is tracked separately for participant count &amp; money collected. Full line-by-line math is in the Packing Slip above.</div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+const PRODUCTS = {"Fruits & Berries": [["Apple / Fuji", "lb", 1.5, 60.0, 40, "", 2.69, "", 1.29, "", "Espinoza Farms", ""], ["Apple / Gala", "lb", 1.75, 70.0, 40, "", 2.89, "", 1.59, "", "Espinoza Farms", ""], ["Blueberries", "pint", 3.17, 38.0, 12, "", 7.98, "6-oz pack $3.99 → per pint", 4.29, "", "Espinoza Farms", ""], ["Melon / Cantaloupe", "each", 5.0, null, null, "", 3.99, "Ralphs conv — no organic", 3.0, "", "Espinoza Farms", ""], ["Watermelon / Seedless", "each", 15.0, null, null, "", 7.99, "Ralphs conv full-size (organic only mini)", 5.99, "", "Espinoza Farms", ""], ["Pear / Bartlett", "lb", 2.5, null, null, "", 2.99, "", 1.29, "", "RC Loquats", "~500 lb, summer seasonal"], ["Strawberry / Albion — clamshell (1 pt)", "clamshell", 3.75, 30.0, 8, "", 3.74, "$4.99/1-lb clamshell → ~$3.74/pint", 2.24, "$2.99/1-lb clamshell → ~$2.24/pint", "El Camino Viejo", "~10 flats"], ["Strawberry / Albion — basket", "basket", 2.92, 35.0, 12, "", 3.74, "$4.99/1-lb clamshell → ~$3.74/pint", 2.24, "$2.99/1-lb clamshell → ~$2.24/pint", "El Camino Viejo", ""], ["Strawberry / Belbetede — clamshell (1 pt)", "clamshell", 3.75, 30.0, 8, "", 3.74, "$4.99/1-lb clamshell → ~$3.74/pint", 2.24, "$2.99/1-lb clamshell → ~$2.24/pint", "El Camino Viejo", "~5 flats"], ["Strawberry / Belbetede — basket", "basket", 2.92, 35.0, 12, "", 3.74, "$4.99/1-lb clamshell → ~$3.74/pint", 2.24, "$2.99/1-lb clamshell → ~$2.24/pint", "El Camino Viejo", ""], ["Strawberry / Frontera — clamshell (1 pt)", "clamshell", 3.75, 30.0, 8, "", 3.74, "$4.99/1-lb clamshell → ~$3.74/pint", 2.24, "$2.99/1-lb clamshell → ~$2.24/pint", "El Camino Viejo", "~10 flats"], ["Strawberry / Frontera — basket", "basket", 2.92, 35.0, 12, "", 3.74, "$4.99/1-lb clamshell → ~$3.74/pint", 2.24, "$2.99/1-lb clamshell → ~$2.24/pint", "El Camino Viejo", ""], ["Strawberry / Monterey — clamshell (1 pt)", "clamshell", 3.75, 30.0, 8, "", 3.74, "$4.99/1-lb clamshell → ~$3.74/pint", 2.24, "$2.99/1-lb clamshell → ~$2.24/pint", "El Camino Viejo", "~5 flats"], ["Strawberry / Monterey — basket", "basket", 2.92, 35.0, 12, "", 3.74, "$4.99/1-lb clamshell → ~$3.74/pint", 2.24, "$2.99/1-lb clamshell → ~$2.24/pint", "El Camino Viejo", ""], ["Strawberry / Portola — clamshell (1 pt)", "clamshell", 3.75, 30.0, 8, "", 3.74, "$4.99/1-lb clamshell → ~$3.74/pint", 2.24, "$2.99/1-lb clamshell → ~$2.24/pint", "El Camino Viejo", "~5 flats"], ["Strawberry / Portola — basket", "basket", 2.92, 35.0, 12, "", 3.74, "$4.99/1-lb clamshell → ~$3.74/pint", 2.24, "$2.99/1-lb clamshell → ~$2.24/pint", "El Camino Viejo", ""], ["Strawberry / Seascape — clamshell (1 pt)", "clamshell", 3.75, 30.0, 8, "", 3.74, "$4.99/1-lb clamshell → ~$3.74/pint", 2.24, "$2.99/1-lb clamshell → ~$2.24/pint", "El Camino Viejo", "~5 flats"], ["Strawberry / Seascape — basket", "basket", 2.92, 35.0, 12, "", 3.74, "$4.99/1-lb clamshell → ~$3.74/pint", 2.24, "$2.99/1-lb clamshell → ~$2.24/pint", "El Camino Viejo", ""], ["Strawberry / Albion — basket (Osorio)", "basket", 2.92, 35.0, 12, "", 3.74, "$4.99/1-lb clamshell → ~$3.74/pint", 2.24, "$2.99/1-lb clamshell → ~$2.24/pint", "Osorio Family Farms", ""], ["Strawberry / Seascape — basket (Osorio)", "basket", 2.92, 35.0, 12, "", 3.74, "$4.99/1-lb clamshell → ~$3.74/pint", 2.24, "$2.99/1-lb clamshell → ~$2.24/pint", "Osorio Family Farms", ""]], "Citrus & Avocados": [["Lemon", "lb", 1.5, 60.0, 40, "", 5.16, "$1.29 ea ≈ 4 oz converted", 1.2, "", "Espinoza Farms", ""], ["Lemon / Bush Meyer", "lb", 4.0, null, null, "", null, "not carried", null, "not carried", "RC Loquats", "~100 lb"], ["Lemon / Meyer — basket (4–5 ct)", "basket", 3.0, null, null, "", null, "not carried", null, "not carried", "Urban Fresh Farms", "~50 baskets"], ["Lime", "lb", 2.17, 65.0, 30, "", 3.2, "Ralphs conv $0.50 ea ≈ 2.5 oz", 2.0, "", "Espinoza Farms", ""], ["Orange / Mandarin", "lb", 2.4, 60.0, 25, "", 2.0, "Ralphs conv 3-lb bag", 1.4, "5-lb clementine bag", "Espinoza Farms", ""], ["Orange / Mandarin (RC)", "lb", 3.5, null, null, "", 2.0, "Ralphs conv 3-lb bag", 1.4, "5-lb clementine bag", "RC Loquats", "~100 lb"], ["Tangerine / Clementine", "lb", 1.6, 40.0, 25, "", 2.0, "Ralphs conv 3-lb bag", 1.4, "5-lb bag", "Espinoza Farms", ""], ["Orange / Blood-Tarocco", "lb", 2.0, 60.0, 30, "", null, "not carried", null, "not carried", "King & King Ranch (Cert. Organic)", ""], ["Orange / Mandarin-Gold Nugget", "lb", 2.25, 67.5, 30, "", 2.0, "Ralphs conv 3-lb bag", 1.4, "5-lb clementine bag", "King & King Ranch (Cert. Organic)", ""], ["Orange / Mandarin-Tango", "lb", 2.25, 67.5, 30, "", 2.0, "Ralphs conv 3-lb bag", 1.4, "5-lb clementine bag", "King & King Ranch (Cert. Organic)", ""], ["Orange / Tangelo-Minneola", "lb", 2.0, 60.0, 30, "", null, "not carried", null, "not carried", "King & King Ranch (Cert. Organic)", ""], ["Orange / Navel", "lb", 2.5, null, null, "", 0.99, "Ralphs conv — no organic", 0.99, "", "Urban Fresh Farms", "~100 lb"], ["Orange / Valencia", "lb", 2.5, null, null, "", 0.99, "Ralphs conv — no organic", 0.99, "Ralphs ref — no F4L match (Ralphs conv — no organic)", "Urban Fresh Farms", "~25 lb"], ["Orange / Navel (Virtue)", "lb", 3.0, 75.0, 25, "", 0.99, "Ralphs conv — no organic", 0.99, "", "Virtue Farms", "~300 lb"], ["Avocado / Hass", "lb", 3.0, 75.0, 25, "", 3.34, "$1.67 ea ≈ 8 oz converted", 3.33, "$1.25 ea ≈ $3.33/lb", "Virtue Farms", "~300 lb"], ["Avocado / Bacon", "lb", 2.75, 68.75, 25, "", 3.34, "organic Hass ref", 3.33, "$1.25 ea ≈ $3.33/lb", "King & King Ranch (Cert. Organic)", ""], ["Avocado / GEM (Organic)", "lb", 2.5, 62.5, 25, "", 3.34, "organic Hass ref", 3.33, "$1.25 ea ≈ $3.33/lb", "King & King Ranch (Cert. Organic)", ""], ["Avocado / Gwen", "lb", 2.25, 56.25, 25, "", 3.34, "organic Hass ref", 3.33, "$1.25 ea ≈ $3.33/lb", "King & King Ranch (Cert. Organic)", ""], ["Avocado / Zutano", "lb", 2.75, 68.75, 25, "", 3.34, "organic Hass ref", 3.33, "$1.25 ea ≈ $3.33/lb", "King & King Ranch (Cert. Organic)", ""]], "Vegetables": [["Artichoke / Green", "each", 2.0, null, null, "", 3.99, "Ralphs conv — no organic", 2.99, "", "Espinoza Farms", ""], ["Asparagus / Purple", "lb", 7.27, 80.0, 11, "", 5.99, "green organic", 3.79, "green asparagus", "Espinoza Farms", ""], ["Asparagus / White", "lb", 5.45, 60.0, 11, "", 5.99, "green organic", 3.79, "green asparagus", "Espinoza Farms", ""], ["Bell Pepper / Green", "lb", 1.6, 40.0, 25, "", 4.83, "$1.69 ea converted", 2.48, "$0.99 ea converted", "Espinoza Farms", ""], ["Bell Pepper / Red", "lb", 1.8, 45.0, 25, "", 7.11, "$2.49 ea converted", 2.48, "$0.99 ea converted", "Espinoza Farms", ""], ["Broccoli", "lb", 2.0, 40.0, 20, "", 3.39, "", 1.99, "", "Espinoza Farms", ""], ["Broccolini", "bunch", 3.11, 56.0, 18, "", 3.99, "Cal-Organic baby broccoli 8 oz", 3.99, "Ralphs ref — no F4L match (Cal-Organic baby broccoli 8 oz)", "Espinoza Farms", ""], ["Butternut Squash", "lb", 1.37, 48.0, 35, "", 1.79, "Ralphs conv — no fresh organic", 0.99, "", "Espinoza Farms", ""], ["Cabbage / Green", "lb", 1.2, 48.0, 40, "", 1.69, "", 0.89, "", "Espinoza Farms", ""], ["Cabbage / Red", "lb", 1.2, 48.0, 40, "", 1.79, "", 0.79, "", "Espinoza Farms", ""], ["Celery", "each", 1.67, 40.0, 24, "", 3.99, "", 1.49, "", "Espinoza Farms", ""], ["Corn / Yellow", "ear", 1.83, 88.0, 48, "", 1.25, "Ralphs conv 4-ct pack", 0.75, "", "Espinoza Farms", ""], ["Cucumber", "lb", 0.7, 35.0, 50, "", 1.58, "$0.79 ea converted", 1.58, "$0.79 ea converted", "Espinoza Farms", ""], ["Cucumber / Persian", "lb", 3.0, null, null, "", 2.29, "Ralphs conv — no organic", 1.49, "", "Osorio Family Farms", ""], ["Serrano Pepper", "lb", 3.0, null, null, "", 2.99, "Ralphs conv — no organic", 1.49, "", "Espinoza Farms", ""], ["Tomato / Red Grape", "lb", 3.8, 38.0, 10, "", 6.38, "10-oz pack", 3.98, "10-oz pack", "Espinoza Farms", ""], ["Tomato / Roma", "lb", 2.8, 70.0, 25, "", 2.99, "", 0.99, "", "Espinoza Farms", ""], ["Tomato / Cherry (bulk lb)", "lb", 3.0, null, null, "", 6.38, "organic grape sub", 3.98, "grape-tomato sub", "City Chicks", "only ~6 lb"], ["Tomato / Cherry — pints", "pint", 5.0, 60.0, 12, "pool 20+ cases → $28/case", 6.99, "12-oz on-the-vine ≈ pint", 2.49, "10-oz grape pack sub", "Osorio Family Farms", ""], ["Tomato / Brandywine & Cherokee Purple HL", "lb", 6.0, 72.0, 12, "pool 20+ cases → $32/case", 4.49, "organic heirloom", 4.49, "Ralphs ref — no F4L match (organic heirloom)", "Osorio Family Farms", ""], ["Tomato / Heirloom — 10-lb case", "lb", 3.0, 30.0, 10, "", 4.49, "", 4.49, "Ralphs ref — no F4L match", "Osorio Family Farms", ""], ["Squash / Yellow — Medium", "lb", 2.0, 40.0, 20, "", 2.19, "", 1.39, "", "Espinoza Farms", ""], ["Squash / Yellow — X Fancy", "lb", 2.25, 45.0, 20, "", 2.19, "", 1.39, "", "Espinoza Farms", ""], ["Squash / Summer Yellow", "lb", 5.0, 110.0, 22, "pool 20+ cases → $25/case", 2.19, "", 1.39, "", "Osorio Family Farms", ""], ["Squash / Mexican Grey", "lb", 3.0, null, null, "", 1.49, "Ralphs conv white squash sub", 1.29, "white squash / calabacita", "Osorio Family Farms", ""], ["Squash Blossom", "each", 1.5, null, null, "", null, "not carried", null, "not carried", "Osorio Family Farms", ""], ["Zucchini / Medium", "lb", 2.0, 40.0, 20, "", 2.19, "", 1.39, "", "Espinoza Farms", ""], ["Zucchini / X Fancy", "lb", 2.25, 45.0, 20, "", 2.19, "", 1.39, "", "Espinoza Farms", ""], ["Zucchini / Green (City Chicks)", "lb", 3.0, 90.0, 30, "", 2.19, "", 1.39, "", "City Chicks", "only ~30 lb"], ["Mushroom / Blue Oyster", "3-oz pack", 6.0, null, null, "", 2.99, "Ralphs conv oyster 4 oz → per 3 oz", 2.99, "Ralphs ref — no F4L match (Ralphs conv oyster 4 oz → per 3 oz)", "Gil-Gutierrez Produce", ""], ["Fennel / Anise", "bunch", 3.0, null, null, "", null, "not carried", null, "not carried", "El Camino Viejo / Osorio", ""]], "Greens & Lettuce": [["Arugula / Wild", "bunch", 2.5, null, null, "", null, "only baby clamshell", null, "only baby clamshell", "Urban Fresh Farms", "~25 bunches"], ["Arugula / Baby", "half-lb bag", 5.0, null, null, "", 5.58, "5-oz clamshell → per ½ lb", 5.26, "5-oz clamshell → per ½ lb", "Urban Fresh Farms", "~50 lb"], ["Chard", "bunch", 2.0, 48.0, 24, "", 2.49, "", 1.49, "", "El Camino Viejo", "~6 cases"], ["Swiss Chard / Rainbow", "bunch", 1.75, null, null, "", 2.49, "green/red chard sub", 1.49, "green chard sub", "Osorio Family Farms", ""], ["Swiss Chard (UFF)", "bunch", 2.5, null, null, "", 2.49, "", 1.49, "", "Urban Fresh Farms", "~25 bunches"], ["Collard Greens", "bunch", 1.75, null, null, "", 2.49, "", 1.29, "", "Osorio Family Farms", "~75 bunches"], ["Kale / Green", "bunch", 1.5, 36.0, 24, "", 2.79, "", 1.29, "", "Espinoza Farms", ""], ["Kale / Green (UFF)", "each", 3.0, null, null, "", 2.79, "", 1.29, "", "Urban Fresh Farms", ""], ["Kale / Lacinato", "bunch", 2.0, 36.0, 18, "", 2.49, "", 2.49, "Ralphs ref — no F4L match", "Espinoza Farms", ""], ["Lettuce / Green Curly", "head", 1.6, 40.0, 25, "", 3.69, "green leaf sub", 2.49, "green leaf sub", "El Camino Viejo", ""], ["Lettuce / Green Leaf", "head", 1.5, 36.0, 24, "", 3.69, "", 2.49, "", "Espinoza Farms", ""], ["Lettuce / Iceberg", "head", 2.0, 48.0, 24, "", 3.39, "", 2.29, "", "Espinoza Farms", ""], ["Lettuce / Romaine", "head", 0.79, 38.0, 48, "", 3.69, "", 2.49, "", "Espinoza Farms", ""], ["Lettuce / Romaine (ECV) — 24 ct", "head", 1.25, 30.0, 24, "", 3.69, "", 2.49, "", "El Camino Viejo", ""], ["Lettuce / Romaine (ECV) — 30 ct", "head", 1.17, 35.0, 30, "", 3.69, "", 2.49, "", "El Camino Viejo", ""], ["Lettuce / Endive-Radicchio", "head", 2.67, 32.0, 12, "", 1.98, "F4L conv ref — no Ralphs match (escarole sub)", 1.98, "escarole sub", "Osorio Family Farms", "~10 cases"], ["Lettuce / Mixed Salanova", "head", 1.5, 32.0, 24, "", 3.49, "organic butter lettuce", 3.49, "Ralphs ref — no F4L match (organic butter lettuce)", "Osorio Family Farms", "any amount"], ["Spinach", "bunch", 1.5, 36.0, 24, "", 2.49, "", 1.29, "", "Espinoza Farms", ""], ["Microgreens / Arugula — 2 oz", "clamshell", 7.5, null, null, "", null, "closest is sprouts (conv)", null, "not carried", "Channel Islands Microgreens", "~12"], ["Microgreens / Arugula — 1 oz", "clamshell", 5.0, null, null, "", null, "closest is sprouts (conv)", null, "not carried", "Channel Islands Microgreens", ""], ["Microgreens / Broccoli — 2 oz", "clamshell", 7.5, null, null, "", null, "closest is sprouts (conv)", null, "not carried", "Channel Islands Microgreens", "~12"], ["Microgreens / Broccoli — 1 oz", "clamshell", 5.0, null, null, "", null, "closest is sprouts (conv)", null, "not carried", "Channel Islands Microgreens", ""], ["Microgreens / Cilantro — 1.5 oz", "clamshell", 7.5, null, null, "", null, "closest is sprouts (conv)", null, "not carried", "Channel Islands Microgreens", "~8"], ["Microgreens / Cilantro — 0.75 oz", "clamshell", 5.0, null, null, "", null, "closest is sprouts (conv)", null, "not carried", "Channel Islands Microgreens", ""], ["Microgreens / Green Pea — 3 oz", "clamshell", 7.5, null, null, "", null, "closest is sprouts (conv)", null, "not carried", "Channel Islands Microgreens", "~8"], ["Microgreens / Green Pea — 1.5 oz", "clamshell", 5.0, null, null, "", null, "closest is sprouts (conv)", null, "not carried", "Channel Islands Microgreens", ""], ["Microgreens / Mustard — 2 oz", "clamshell", 7.5, null, null, "", null, "closest is sprouts (conv)", null, "not carried", "Channel Islands Microgreens", "~8"], ["Microgreens / Mustard — 1 oz", "clamshell", 5.0, null, null, "", null, "closest is sprouts (conv)", null, "not carried", "Channel Islands Microgreens", ""], ["Microgreens / Salad Mix — 2 oz", "clamshell", 7.5, null, null, "", null, "closest is sprouts (conv)", null, "not carried", "Channel Islands Microgreens", "~16"], ["Microgreens / Salad Mix — 1 oz", "clamshell", 5.0, null, null, "", null, "closest is sprouts (conv)", null, "not carried", "Channel Islands Microgreens", ""], ["Microgreens / Sunflower — 3 oz", "clamshell", 7.5, null, null, "", null, "closest is sprouts (conv)", null, "not carried", "Channel Islands Microgreens", "~8"], ["Microgreens / Sunflower — 1.5 oz", "clamshell", 5.0, null, null, "", null, "closest is sprouts (conv)", null, "not carried", "Channel Islands Microgreens", ""], ["Microgreens / Radish — 2 oz", "clamshell", 7.5, null, null, "", null, "closest is sprouts (conv)", null, "not carried", "Channel Islands Microgreens", "~16"], ["Microgreens / Radish — 1 oz", "clamshell", 5.0, null, null, "", null, "closest is sprouts (conv)", null, "not carried", "Channel Islands Microgreens", ""]], "Roots & Alliums": [["Beet / Cylindra", "each", 3.0, null, null, "", null, "sold per bunch only", null, "sold per bunch only", "El Camino Viejo", ""], ["Beet / Red — bunches", "bunch", 1.67, 40.0, 24, "pool 20+ cases → $25/case", 2.79, "", 1.49, "", "Osorio Family Farms", ""], ["Beet / Red — 22-lb bag", "lb", 3.64, 80.0, 22, "pool 20+ → $30/bag", null, "no per-lb beets", null, "no per-lb beets", "Osorio Family Farms", ""], ["Carrot / Table", "bunch", 2.0, 48.0, 24, "", 2.79, "", 0.99, "1-lb bag sub", "Espinoza Farms", ""], ["Carrot / Sunrise — bunches", "bunch", 1.33, 32.0, 24, "any amount OK", 2.79, "", 0.99, "1-lb bag sub", "Osorio Family Farms", ""], ["Carrot / Sunrise — 25-lb bag", "lb", 4.0, 100.0, 25, "pool 20+ → $25/bag", 2.79, "bunch ≈ 1 lb", 0.99, "1-lb bag sub", "Osorio Family Farms", ""], ["Chive / Green Onion", "bunch", 1.25, null, null, "", 1.79, "", 0.89, "", "El Camino Viejo", "~2 cases of 30"], ["Onion / Spring", "bunch", 1.17, 35.0, 30, "", 1.79, "", 0.89, "", "Osorio Family Farms", ""], ["Onion / Red", "lb", 1.4, 35.0, 25, "", 2.49, "", 1.39, "", "Espinoza Farms", ""], ["Onion / White", "lb", 0.7, 35.0, 50, "", 1.49, "Ralphs conv — no organic", 0.99, "", "Espinoza Farms", ""], ["Onion / Yellow", "lb", 0.7, 35.0, 50, "", 1.99, "", 0.99, "", "Espinoza Farms", ""], ["Garlic / Jumbo", "lb", 4.17, 125.0, 30, "", 4.58, "3-bulb pack converted", 3.85, "~$0.50/bulb converted", "Espinoza Farms", ""], ["Garlic / Green", "each", 2.5, null, null, "", null, "not carried", null, "not carried", "Urban Fresh Farms", ""], ["Radish / Easter Egg & English Breakfast", "bunch", 2.5, null, null, "", 1.69, "", 0.67, "", "El Camino Viejo", "~200 bunches"], ["Radish (UFF)", "bunch", 2.5, null, null, "", 1.69, "", 0.67, "", "Urban Fresh Farms", "~60 bunches"], ["Potato / Purple", "lb", 1.63, 65.0, 40, "S / M / L", null, "not carried", null, "not carried", "Espinoza Farms", ""], ["Potato / Red", "lb", 1.5, 60.0, 40, "S / M / L", 2.99, "", 1.29, "", "Espinoza Farms", ""], ["Potato / White", "lb", 1.5, 60.0, 40, "S / M / L", 1.99, "Ralphs conv — no organic", 1.29, "", "Espinoza Farms", ""], ["Potato / Yukon Gold", "lb", 1.5, 60.0, 40, "S / M / L", 3.33, "24-oz bag", 1.0, "5-lb bag", "Espinoza Farms", ""], ["Yams / Jumbo", "lb", 1.05, 42.0, 40, "", 2.79, "organic red sweet potato", 1.49, "orange sweet potato", "Espinoza Farms", ""], ["Yams / Medium", "lb", 1.2, 48.0, 40, "", 2.79, "organic red sweet potato", 1.49, "orange sweet potato", "Espinoza Farms", ""]], "Sweet Potatoes (Sweet Valley)": [["Sweet Potato / Japanese — Tiny", "lb", 0.8, 32.0, 40, "", 3.99, "Melissa's baby bonita sub", 1.99, "", "Sweet Valley Produce", ""], ["Sweet Potato / Japanese — Medium", "lb", 1.13, 45.0, 40, "", 3.99, "Melissa's baby bonita sub", 1.99, "", "Sweet Valley Produce", ""], ["Sweet Potato / Japanese — #1", "lb", 1.13, 45.0, 40, "", 3.99, "Melissa's baby bonita sub", 1.99, "", "Sweet Valley Produce", ""], ["Sweet Potato / Japanese — Jumbo", "lb", 1.0, 40.0, 40, "", 3.99, "Melissa's baby bonita sub", 1.99, "", "Sweet Valley Produce", ""], ["Sweet Potato / Japanese — Commercial", "lb", 0.63, 25.0, 40, "", 3.99, "Melissa's baby bonita sub", 1.99, "", "Sweet Valley Produce", ""], ["Sweet Potato / Orange — Tiny", "lb", 0.5, 20.0, 40, "", 2.79, "organic red sweet potato", 1.49, "", "Sweet Valley Produce", ""], ["Sweet Potato / Orange — Medium", "lb", 0.58, 23.0, 40, "", 2.79, "organic red sweet potato", 1.49, "", "Sweet Valley Produce", ""], ["Sweet Potato / Orange — #1", "lb", 0.83, 33.0, 40, "", 2.79, "organic red sweet potato", 1.49, "", "Sweet Valley Produce", ""], ["Sweet Potato / Orange — Jumbo", "lb", 0.63, 25.0, 40, "", 2.79, "organic red sweet potato", 1.49, "", "Sweet Valley Produce", ""], ["Sweet Potato / Purple — Tiny", "lb", 0.7, 28.0, 40, "", 3.99, "~1 lb each", 1.99, "", "Sweet Valley Produce", ""], ["Sweet Potato / Purple — Medium", "lb", 1.2, 48.0, 40, "", 3.99, "~1 lb each", 1.99, "", "Sweet Valley Produce", ""], ["Sweet Potato / Purple — #1", "lb", 1.2, 48.0, 40, "", 3.99, "~1 lb each", 1.99, "", "Sweet Valley Produce", ""], ["Sweet Potato / Purple — Jumbo", "lb", 0.88, 35.0, 40, "", 3.99, "~1 lb each", 1.99, "", "Sweet Valley Produce", ""], ["Sweet Potato / Red — Tiny", "lb", 0.5, 20.0, 40, "", 2.79, "organic red sweet potato", 1.49, "orange-flesh sub", "Sweet Valley Produce", ""], ["Sweet Potato / Red — Medium", "lb", 0.58, 23.0, 40, "", 2.79, "organic red sweet potato", 1.49, "orange-flesh sub", "Sweet Valley Produce", ""], ["Sweet Potato / Red — #1", "lb", 0.83, 33.0, 40, "", 2.79, "organic red sweet potato", 1.49, "orange-flesh sub", "Sweet Valley Produce", ""], ["Sweet Potato / Red — Jumbo", "lb", 0.63, 25.0, 40, "", 2.79, "organic red sweet potato", 1.49, "orange-flesh sub", "Sweet Valley Produce", ""], ["Sweet Potato / White — Tiny", "lb", 0.5, 20.0, 40, "", 1.99, "Ralphs conv — no organic", 1.29, "", "Sweet Valley Produce", ""], ["Sweet Potato / White — Medium", "lb", 0.58, 23.0, 40, "", 1.99, "Ralphs conv — no organic", 1.29, "", "Sweet Valley Produce", ""], ["Sweet Potato / White — #1", "lb", 0.83, 33.0, 40, "", 1.99, "Ralphs conv — no organic", 1.29, "", "Sweet Valley Produce", ""], ["Sweet Potato / White — Jumbo", "lb", 0.63, 25.0, 40, "", 1.99, "Ralphs conv — no organic", 1.29, "", "Sweet Valley Produce", ""], ["Lemongrass", "lb", 0.63, 25.0, 40, "", 5.49, "Ralphs conv — no organic", 5.49, "Ralphs ref — no F4L match (Ralphs conv — no organic)", "Sweet Valley Produce", ""]], "Herbs": [["Basil (fresh)", "1-lb bag", 5.25, null, null, "", null, "only 0.5-oz packets ($1.99)", null, "only potted plant / dried", "Espinoza Farms", ""], ["Thyme (fresh)", "1-lb bag", 6.0, null, null, "", null, "only 0.5-oz packets ($1.99)", null, "only dried", "Espinoza Farms", ""], ["Mint", "bunch", 1.0, 30.0, 30, "", 1.99, "0.5-oz packet", 1.49, "", "El Camino Viejo", "~2 cases"], ["Rosemary (fresh)", "bunch", 1.0, 30.0, 30, "", 1.99, "0.5-oz packet", 1.99, "Ralphs ref — no F4L match (0.5-oz packet)", "El Camino Viejo", "~2 cases"], ["Rosemary (K&K)", "bundle", 1.5, null, null, "", 1.99, "0.5-oz packet", 1.99, "Ralphs ref — no F4L match (0.5-oz packet)", "King & King Ranch (Cert. Organic)", ""], ["Rosemary (UFF)", "bundle", 2.5, null, null, "", 1.99, "0.5-oz packet", 1.99, "Ralphs ref — no F4L match (0.5-oz packet)", "Urban Fresh Farms", "~25 bundles"], ["Italian Bay Leaf", "bundle", 2.0, null, null, "", null, "only dried", null, "only dried", "King & King Ranch (Cert. Organic)", ""], ["Cilantro", "bunch", 1.0, 30.0, 30, "", 1.99, "0.5-oz packet", 0.67, "", "El Camino Viejo / Espinoza", "~10 cases (ECV)"], ["Parsley / Flat Leaf", "bunch", 1.0, 30.0, 30, "", 1.99, "0.5-oz packet", 0.99, "", "Espinoza Farms", ""], ["Parsley (Osorio)", "bunch", 0.67, 20.0, 30, "", 1.99, "0.5-oz packet", 0.99, "", "Osorio Family Farms", ""], ["Lavender (fresh)", "bundle", 2.5, null, null, "", null, "not carried", null, "not carried", "Urban Fresh Farms", "~25 bundles"], ["Lemon Verbena (fresh)", "bundle", 2.5, null, null, "", null, "not carried", null, "not carried", "Urban Fresh Farms", "~25 bundles"], ["Oregano (fresh)", "bundle", 2.5, null, null, "", null, "no fresh organic", null, "only dried", "Urban Fresh Farms", "~25 bundles"], ["Sage / Common (fresh)", "bundle", 2.5, null, null, "", 1.99, "0.5-oz packet", 1.99, "Ralphs ref — no F4L match (0.5-oz packet)", "Urban Fresh Farms", "~25 bundles"], ["Wormwood (fresh)", "bundle", 2.5, null, null, "", null, "not carried", null, "not carried", "Urban Fresh Farms", "~25 bundles"]], "Eggs & Protein": [["Eggs / Chicken (City Chicks)", "dozen", 10.0, null, null, "", 10.99, "pasture-raised organic tier", 6.99, "free-range tier", "City Chicks", "~40 dozen"], ["Eggs / Chicken — Multi-Colored", "dozen", 9.0, null, null, "", 10.99, "pasture-raised organic tier", 6.99, "free-range tier", "Populacho Eggs", "~250–300 dozen"], ["Eggs / Chicken — 30-egg tray", "tray", 20.0, null, null, "", 27.48, "2.5 × $10.99/dz pasture-raised organic", 17.48, "2.5 × $6.99/dz free-range", "Urban Fresh Farms", "~60 trays"], ["Eggs / Duck (seasonal, $12–15)", "dozen", 12.0, null, null, "", null, "not carried", null, "not carried", "Urban Fresh Farms", "~30–50 dozen"], ["Eggs / Quail", "dozen", 4.0, null, null, "", null, "not carried", null, "not carried", "Urban Fresh Farms", "~50 dozen"], ["Tofu / Red Firm — 14 oz", "pack", 2.5, 30.0, 12, "", 1.99, "", 1.92, "16-oz pack → per 14 oz", "Espinoza Farms", ""]], "Pantry & Honey": [["Flour / Sonora Oro Wheat — 4-lb bag", "bag", 8.0, null, null, "", 4.79, "org AP flour sub — no org whole wheat", 5.59, "5-lb whole wheat → per 4 lb", "14th Avenue Collective", "~50 in stock"], ["Flour / Sonora Oro Wheat — 50-lb sack", "sack", 75.0, null, null, "", 59.88, "scaled from $4.79/4 lb", 69.88, "scaled from $5.59/4 lb", "14th Avenue Collective", "~7 in stock"], ["Rice / Jasmine — 20-lb bag", "bag", 50.0, null, null, "", 54.9, "extrapolated from 32-oz bag", 28.99, "", "Espinoza Farms", ""], ["Strawberry Jam — 4 oz", "jar", 6.0, 240.0, 40, "", 1.16, "16.5-oz fruit spread → per 4 oz", 0.64, "18-oz preserves → per 4 oz", "Strweats", "~120 jars"], ["Honey / Avocado — 1-lb jar", "jar", 5.83, 70.0, 12, "case of 12 required", 7.72, "12-oz organic $5.79 → per 16 oz", 4.79, "12-oz bear $3.59 → per 16 oz", "Heritage Honey", ""], ["Honey / Avocado — bear", "jar", 5.0, 60.0, 12, "case of 12 required", 5.79, "12-oz organic jar", 3.59, "12-oz bear", "Heritage Honey", ""], ["Honey / Creamy Cinnamon — 12 oz", "jar", 6.25, 75.0, 12, "case of 12 required", 5.79, "12-oz organic jar", 3.59, "12-oz bear", "Heritage Honey", ""], ["Honey / Creamy Ginger — 12 oz", "jar", 6.25, 75.0, 12, "case of 12 required", 5.79, "12-oz organic jar", 3.59, "12-oz bear", "Heritage Honey", ""], ["Honey / Creamy Lemon — 12 oz", "jar", 6.25, 75.0, 12, "case of 12 required", 5.79, "12-oz organic jar", 3.59, "12-oz bear", "Heritage Honey", ""], ["Honey / Orange — 1-lb jar", "jar", 5.83, 70.0, 12, "case of 12 required", 7.72, "12-oz organic $5.79 → per 16 oz", 4.79, "12-oz bear $3.59 → per 16 oz", "Heritage Honey", ""], ["Honey / Orange — bear", "jar", 5.0, 60.0, 12, "case of 12 required", 5.79, "12-oz organic jar", 3.59, "12-oz bear", "Heritage Honey", ""], ["Honey / Raspberry — 1-lb jar", "jar", 5.83, 70.0, 12, "case of 12 required", 7.72, "12-oz organic $5.79 → per 16 oz", 4.79, "12-oz bear $3.59 → per 16 oz", "Heritage Honey", ""], ["Honey / Raspberry — bear", "jar", 5.0, 60.0, 12, "case of 12 required", 5.79, "12-oz organic jar", 3.59, "12-oz bear", "Heritage Honey", ""], ["Honey / Sage — 1-lb jar", "jar", 5.83, 70.0, 12, "case of 12 required", 7.72, "12-oz organic $5.79 → per 16 oz", 4.79, "12-oz bear $3.59 → per 16 oz", "Heritage Honey", ""], ["Honey / Sage — bear", "jar", 5.0, 60.0, 12, "case of 12 required", 5.79, "12-oz organic jar", 3.59, "12-oz bear", "Heritage Honey", ""], ["Honey / Wildflower — 1-lb jar", "jar", 5.83, 70.0, 12, "case of 12 required", 7.72, "12-oz organic $5.79 → per 16 oz", 4.79, "12-oz bear $3.59 → per 16 oz", "Heritage Honey", ""], ["Honey / Wildflower — bear", "jar", 5.0, 60.0, 12, "case of 12 required", 5.79, "12-oz organic jar", 3.59, "12-oz bear", "Heritage Honey", ""]]};
+const EXAMPLES = {"skeptic": {"Bell Pepper / Red": 2, "Bell Pepper / Green": 2, "Blueberries": 1, "Lettuce / Romaine": 3, "Lettuce / Green Leaf": 1, "Cucumber": 2, "Onion / Yellow": 2, "Artichoke / Green": 2, "Avocado / Gwen": 2, "Lettuce / Mixed Salanova": 1, "Tomato / Heirloom — 10-lb case": 2, "Mint": 1}, "latina": {"Cucumber": 2, "Lettuce / Romaine": 3, "Avocado / Hass": 2, "Lime": 2, "Strawberry / Albion — clamshell (1 pt)": 1, "Cilantro": 2, "Bell Pepper / Green": 2, "Bell Pepper / Red": 1, "Onion / White": 2, "Broccoli": 1}, "weekly": {"Potato / Red": 3, "Onion / Yellow": 2, "Carrot / Table": 1, "Kale / Green": 1, "Lettuce / Romaine": 1, "Broccoli": 2, "Celery": 1, "Tomato / Roma": 2, "Cilantro": 2, "Zucchini / Medium": 2, "Spinach": 1, "Corn / Yellow": 3}, "pantry": {"Honey / Wildflower — 1-lb jar": 1, "Honey / Orange — bear": 1, "Honey / Creamy Lemon — 12 oz": 1, "Strawberry Jam — 4 oz": 1, "Flour / Sonora Oro Wheat — 4-lb bag": 1, "Eggs / Chicken — Multi-Colored": 1}};
+const EXDATA = {"skeptic": {"cost": 33.64, "org": 82.88, "conv": 55.91}, "latina": {"cost": 28.26, "org": 58.17, "conv": 36.28}, "weekly": {"cost": 34.45, "org": 53.57, "conv": 25.73}, "pantry": {"cost": 40.08, "org": 36.24, "conv": 25.19}};
+const NAME_ES = {"Apple / Fuji": "Manzana / Fuji", "Apple / Gala": "Manzana / Gala", "Blueberries": "Arándanos", "Melon / Cantaloupe": "Melón / Cantaloupe", "Watermelon / Seedless": "Sandía / Sin Semilla", "Pear / Bartlett": "Pera / Bartlett", "Strawberry / Albion — clamshell (1 pt)": "Fresa / Albion — clamshell (1 pinta)", "Strawberry / Albion — basket": "Fresa / Albion — canastilla", "Strawberry / Belbetede — clamshell (1 pt)": "Fresa / Belbetede — clamshell (1 pinta)", "Strawberry / Belbetede — basket": "Fresa / Belbetede — canastilla", "Strawberry / Frontera — clamshell (1 pt)": "Fresa / Frontera — clamshell (1 pinta)", "Strawberry / Frontera — basket": "Fresa / Frontera — canastilla", "Strawberry / Monterey — clamshell (1 pt)": "Fresa / Monterey — clamshell (1 pinta)", "Strawberry / Monterey — basket": "Fresa / Monterey — canastilla", "Strawberry / Portola — clamshell (1 pt)": "Fresa / Portola — clamshell (1 pinta)", "Strawberry / Portola — basket": "Fresa / Portola — canastilla", "Strawberry / Seascape — clamshell (1 pt)": "Fresa / Seascape — clamshell (1 pinta)", "Strawberry / Seascape — basket": "Fresa / Seascape — canastilla", "Strawberry / Albion — basket (Osorio)": "Fresa / Albion — canastilla (Osorio)", "Strawberry / Seascape — basket (Osorio)": "Fresa / Seascape — canastilla (Osorio)", "Lemon": "Limón Amarillo", "Lemon / Bush Meyer": "Limón Amarillo / Meyer de Arbusto", "Lemon / Meyer — basket (4–5 ct)": "Limón Amarillo / Meyer — canastilla (4–5 ct)", "Lime": "Limón Verde", "Orange / Mandarin": "Naranja / Mandarina", "Orange / Mandarin (RC)": "Naranja / Mandarina (RC)", "Tangerine / Clementine": "Mandarina / Clementina", "Orange / Blood-Tarocco": "Naranja / Sangre Tarocco", "Orange / Mandarin-Gold Nugget": "Naranja / Mandarina Gold Nugget", "Orange / Mandarin-Tango": "Naranja / Mandarina Tango", "Orange / Tangelo-Minneola": "Naranja / Tangelo Minneola", "Orange / Navel": "Naranja / Navel", "Orange / Valencia": "Naranja / Valencia", "Orange / Navel (Virtue)": "Naranja / Navel (Virtue)", "Avocado / Hass": "Aguacate / Hass", "Avocado / Bacon": "Aguacate / Bacon", "Avocado / GEM (Organic)": "Aguacate / GEM (Orgánico)", "Avocado / Gwen": "Aguacate / Gwen", "Avocado / Zutano": "Aguacate / Zutano", "Artichoke / Green": "Alcachofa / Verde", "Asparagus / Purple": "Espárrago / Morado", "Asparagus / White": "Espárrago / Blanco", "Bell Pepper / Green": "Pimiento Morrón / Verde", "Bell Pepper / Red": "Pimiento Morrón / Rojo", "Broccoli": "Brócoli", "Broccolini": "Brócolini", "Butternut Squash": "Calabaza Butternut", "Cabbage / Green": "Col / Verde", "Cabbage / Red": "Col / Morada", "Celery": "Apio", "Corn / Yellow": "Elote / Amarillo", "Cucumber": "Pepino", "Cucumber / Persian": "Pepino / Persa", "Serrano Pepper": "Chile Serrano", "Tomato / Red Grape": "Jitomate / Grape Rojo", "Tomato / Roma": "Jitomate / Roma", "Tomato / Cherry (bulk lb)": "Jitomate / Cherry (por lb)", "Tomato / Cherry — pints": "Jitomate / Cherry — pintas", "Tomato / Brandywine & Cherokee Purple HL": "Jitomate / Heirloom Brandywine y Cherokee Purple", "Tomato / Heirloom — 10-lb case": "Jitomate / Heirloom — caja de 10 lb", "Squash / Yellow — Medium": "Calabaza / Amarilla — Mediana", "Squash / Yellow — X Fancy": "Calabaza / Amarilla — X Fancy", "Squash / Summer Yellow": "Calabaza / Amarilla de Verano", "Squash / Mexican Grey": "Calabacita / Gris Mexicana", "Squash Blossom": "Flor de Calabaza", "Zucchini / Medium": "Calabacita Zucchini / Mediana", "Zucchini / X Fancy": "Calabacita Zucchini / X Fancy", "Zucchini / Green (City Chicks)": "Calabacita Zucchini / Verde (City Chicks)", "Mushroom / Blue Oyster": "Hongo / Ostra Azul", "Fennel / Anise": "Hinojo / Anís", "Arugula / Wild": "Arúgula / Silvestre", "Arugula / Baby": "Arúgula / Baby", "Chard": "Acelga", "Swiss Chard / Rainbow": "Acelga / Arcoíris", "Swiss Chard (UFF)": "Acelga (UFF)", "Collard Greens": "Berza (Collard)", "Kale / Green": "Kale / Verde", "Kale / Green (UFF)": "Kale / Verde (UFF)", "Kale / Lacinato": "Kale / Lacinato", "Lettuce / Green Curly": "Lechuga / Verde Rizada", "Lettuce / Green Leaf": "Lechuga / Hoja Verde", "Lettuce / Iceberg": "Lechuga / Iceberg", "Lettuce / Romaine": "Lechuga / Romana", "Lettuce / Romaine (ECV) — 24 ct": "Lechuga / Romana (ECV) — 24 pzas", "Lettuce / Romaine (ECV) — 30 ct": "Lechuga / Romana (ECV) — 30 pzas", "Lettuce / Endive-Radicchio": "Lechuga / Endivia-Radicchio", "Lettuce / Mixed Salanova": "Lechuga / Mixta Salanova", "Spinach": "Espinaca", "Microgreens / Arugula — 2 oz": "Microgreens / Arúgula — 2 oz", "Microgreens / Arugula — 1 oz": "Microgreens / Arúgula — 1 oz", "Microgreens / Broccoli — 2 oz": "Microgreens / Brócoli — 2 oz", "Microgreens / Broccoli — 1 oz": "Microgreens / Brócoli — 1 oz", "Microgreens / Cilantro — 1.5 oz": "Microgreens / Cilantro — 1.5 oz", "Microgreens / Cilantro — 0.75 oz": "Microgreens / Cilantro — 0.75 oz", "Microgreens / Green Pea — 3 oz": "Microgreens / Chícharo — 3 oz", "Microgreens / Green Pea — 1.5 oz": "Microgreens / Chícharo — 1.5 oz", "Microgreens / Mustard — 2 oz": "Microgreens / Mostaza — 2 oz", "Microgreens / Mustard — 1 oz": "Microgreens / Mostaza — 1 oz", "Microgreens / Salad Mix — 2 oz": "Microgreens / Mezcla de Ensalada — 2 oz", "Microgreens / Salad Mix — 1 oz": "Microgreens / Mezcla de Ensalada — 1 oz", "Microgreens / Sunflower — 3 oz": "Microgreens / Girasol — 3 oz", "Microgreens / Sunflower — 1.5 oz": "Microgreens / Girasol — 1.5 oz", "Microgreens / Radish — 2 oz": "Microgreens / Rábano — 2 oz", "Microgreens / Radish — 1 oz": "Microgreens / Rábano — 1 oz", "Beet / Cylindra": "Betabel / Cylindra", "Beet / Red — bunches": "Betabel / Rojo — manojos", "Beet / Red — 22-lb bag": "Betabel / Rojo — bolsa de 22 lb", "Carrot / Table": "Zanahoria / de Mesa", "Carrot / Sunrise — bunches": "Zanahoria / Sunrise — manojos", "Carrot / Sunrise — 25-lb bag": "Zanahoria / Sunrise — bolsa de 25 lb", "Chive / Green Onion": "Cebollín / Cebolla de Cambray", "Onion / Spring": "Cebolla / de Rabo", "Onion / Red": "Cebolla / Morada", "Onion / White": "Cebolla / Blanca", "Onion / Yellow": "Cebolla / Amarilla", "Garlic / Jumbo": "Ajo / Jumbo", "Garlic / Green": "Ajo / Verde", "Radish / Easter Egg & English Breakfast": "Rábano / Easter Egg y English Breakfast", "Radish (UFF)": "Rábano (UFF)", "Potato / Purple": "Papa / Morada", "Potato / Red": "Papa / Roja", "Potato / White": "Papa / Blanca", "Potato / Yukon Gold": "Papa / Yukon Gold", "Yams / Jumbo": "Camote Naranja (Yam) / Jumbo", "Yams / Medium": "Camote Naranja (Yam) / Mediano", "Sweet Potato / Japanese — Tiny": "Camote / Japonés — Chico", "Sweet Potato / Japanese — Medium": "Camote / Japonés — Mediano", "Sweet Potato / Japanese — #1": "Camote / Japonés — #1", "Sweet Potato / Japanese — Jumbo": "Camote / Japonés — Jumbo", "Sweet Potato / Japanese — Commercial": "Camote / Japonés — Comercial", "Sweet Potato / Orange — Tiny": "Camote / Naranja — Chico", "Sweet Potato / Orange — Medium": "Camote / Naranja — Mediano", "Sweet Potato / Orange — #1": "Camote / Naranja — #1", "Sweet Potato / Orange — Jumbo": "Camote / Naranja — Jumbo", "Sweet Potato / Purple — Tiny": "Camote / Morado — Chico", "Sweet Potato / Purple — Medium": "Camote / Morado — Mediano", "Sweet Potato / Purple — #1": "Camote / Morado — #1", "Sweet Potato / Purple — Jumbo": "Camote / Morado — Jumbo", "Sweet Potato / Red — Tiny": "Camote / Rojo — Chico", "Sweet Potato / Red — Medium": "Camote / Rojo — Mediano", "Sweet Potato / Red — #1": "Camote / Rojo — #1", "Sweet Potato / Red — Jumbo": "Camote / Rojo — Jumbo", "Sweet Potato / White — Tiny": "Camote / Blanco — Chico", "Sweet Potato / White — Medium": "Camote / Blanco — Mediano", "Sweet Potato / White — #1": "Camote / Blanco — #1", "Sweet Potato / White — Jumbo": "Camote / Blanco — Jumbo", "Lemongrass": "Limón Amarillograss", "Basil (fresh)": "Albahaca (fresca)", "Thyme (fresh)": "Tomillo (fresco)", "Mint": "Menta", "Rosemary (fresh)": "Romero (fresco)", "Rosemary (K&K)": "Romero (K&K)", "Rosemary (UFF)": "Romero (UFF)", "Italian Bay Leaf": "Hoja de Laurel Italiano", "Cilantro": "Cilantro", "Parsley / Flat Leaf": "Perejil / Liso", "Parsley (Osorio)": "Perejil (Osorio)", "Lavender (fresh)": "Lavanda (fresca)", "Lemon Verbena (fresh)": "Limón Amarillo Verbena (fresh)", "Oregano (fresh)": "Orégano (fresco)", "Sage / Common (fresh)": "Salvia / Común (fresca)", "Wormwood (fresh)": "Ajenjo (fresco)", "Eggs / Chicken (City Chicks)": "Huevos / de Gallina (City Chicks)", "Eggs / Chicken — Multi-Colored": "Huevos / de Gallina — Multicolores", "Eggs / Chicken — 30-egg tray": "Huevos / de Gallina — charola de 30", "Eggs / Duck (seasonal, $12–15)": "Huevos / de Pato (temporada, $12–15)", "Eggs / Quail": "Huevos / de Codorniz", "Tofu / Red Firm — 14 oz": "Tofu / Rojo Firme — 14 oz", "Flour / Sonora Oro Wheat — 4-lb bag": "Harina / Trigo Sonora Oro — bolsa de 4 lb", "Flour / Sonora Oro Wheat — 50-lb sack": "Harina / Trigo Sonora Oro — costal de 50 lb", "Rice / Jasmine — 20-lb bag": "Arroz / Jazmín — bolsa de 20 lb", "Strawberry Jam — 4 oz": "Mermelada de Fresa — 4 oz", "Honey / Avocado — 1-lb jar": "Miel / de Aguacate — frasco de 1 lb", "Honey / Avocado — bear": "Miel / de Aguacate — osito", "Honey / Creamy Cinnamon — 12 oz": "Miel / Cremosa de Canela — 12 oz", "Honey / Creamy Ginger — 12 oz": "Miel / Cremosa de Jengibre — 12 oz", "Honey / Creamy Lemon — 12 oz": "Honey / Creamy Limón Amarillo — 12 oz", "Honey / Orange — 1-lb jar": "Miel / de Naranja — frasco de 1 lb", "Honey / Orange — bear": "Miel / de Naranja — osito", "Honey / Raspberry — 1-lb jar": "Miel / de Frambuesa — frasco de 1 lb", "Honey / Raspberry — bear": "Miel / de Frambuesa — osito", "Honey / Sage — 1-lb jar": "Miel / de Salvia — frasco de 1 lb", "Honey / Sage — bear": "Miel / de Salvia — osito", "Honey / Wildflower — 1-lb jar": "Miel / de Flores Silvestres — frasco de 1 lb", "Honey / Wildflower — bear": "Miel / de Flores Silvestres — osito"};
+const UNIT_ES = {"lb": "lb", "pint": "pinta", "each": "pza", "clamshell": "clamshell", "basket": "canastilla", "bunch": "manojo", "bundle": "atado", "head": "pza", "ear": "pza", "1-lb bag": "bolsa de 1 lb", "half-lb bag": "bolsa de ½ lb", "3-oz pack": "paquete de 3 oz", "pack": "paquete", "dozen": "docena", "tray": "charola", "jar": "frasco", "bag": "bolsa", "sack": "costal"};
+const CAT_ES = {"Fruits & Berries": "Frutas y Bayas", "Citrus & Avocados": "Cítricos y Aguacates", "Vegetables": "Verduras", "Greens & Lettuce": "Hojas Verdes y Lechugas", "Roots & Alliums": "Raíces y Cebollas", "Sweet Potatoes (Sweet Valley)": "Camotes (Sweet Valley)", "Herbs": "Hierbas", "Eggs & Protein": "Huevos y Proteína", "Pantry & Honey": "Despensa y Miel"};
+const NOTE_ES = {"6-oz pack $3.99 → per pint": "paquete de 6 oz $3.99 → por pinta", "Ralphs conv — no organic": "Ralphs conv — sin orgánico", "Ralphs conv full-size (organic only mini)": "Ralphs conv tamaño normal (orgánico solo mini)", "~500 lb, summer seasonal": "~500 lb, temporada de verano", "$4.99/1-lb clamshell → ~$3.74/pint": "clamshell de 1 lb a $4.99 → ~$3.74/pinta", "$2.99/1-lb clamshell → ~$2.24/pint": "clamshell de 1 lb a $2.99 → ~$2.24/pinta", "~10 flats": "~10 cajas planas", "~5 flats": "~5 cajas planas", "$1.29 ea ≈ 4 oz converted": "$1.29 c/u ≈ 4 oz convertido", "not carried": "no lo venden", "~100 lb": "~100 lb", "~50 baskets": "~50 canastillas", "Ralphs conv $0.50 ea ≈ 2.5 oz": "Ralphs conv $0.50 c/u ≈ 2.5 oz", "Ralphs conv 3-lb bag": "Ralphs conv bolsa de 3 lb", "5-lb clementine bag": "bolsa de clementina de 5 lb", "5-lb bag": "bolsa de 5 lb", "Ralphs ref — no F4L match (Ralphs conv — no organic)": "ref. Ralphs — sin equivalente en F4L (Ralphs conv — sin orgánico)", "~25 lb": "~25 lb", "~300 lb": "~300 lb", "$1.67 ea ≈ 8 oz converted": "$1.67 c/u ≈ 8 oz convertido", "$1.25 ea ≈ $3.33/lb": "$1.25 c/u ≈ $3.33/lb", "organic Hass ref": "ref. Hass orgánico", "green organic": "orgánico verde", "green asparagus": "espárrago verde", "$1.69 ea converted": "$1.69 c/u convertido", "$0.99 ea converted": "$0.99 c/u convertido", "$2.49 ea converted": "$2.49 c/u convertido", "Cal-Organic baby broccoli 8 oz": "Cal-Organic baby broccoli 8 oz", "Ralphs ref — no F4L match (Cal-Organic baby broccoli 8 oz)": "ref. Ralphs — sin equivalente en F4L (Cal-Organic baby broccoli 8 oz)", "Ralphs conv — no fresh organic": "Ralphs conv — sin orgánico fresco", "Ralphs conv 4-ct pack": "Ralphs conv paquete de 4", "$0.79 ea converted": "$0.79 c/u convertido", "10-oz pack": "paquete de 10 oz", "organic grape sub": "sust. grape orgánico", "grape-tomato sub": "sust. jitomate grape", "only ~6 lb": "solo ~6 lb", "pool 20+ cases → $28/case": "20+ cajas en pool → $28/caja", "12-oz on-the-vine ≈ pint": "12 oz en rama ≈ pinta", "10-oz grape pack sub": "sust. paquete grape de 10 oz", "pool 20+ cases → $32/case": "20+ cajas en pool → $32/caja", "organic heirloom": "heirloom orgánico", "Ralphs ref — no F4L match (organic heirloom)": "ref. Ralphs — sin equivalente en F4L (heirloom orgánico)", "Ralphs ref — no F4L match": "ref. Ralphs — sin equivalente en F4L", "pool 20+ cases → $25/case": "20+ cajas en pool → $25/caja", "Ralphs conv white squash sub": "Ralphs conv sust. calabaza blanca", "white squash / calabacita": "calabaza blanca / calabacita", "only ~30 lb": "solo ~30 lb", "Ralphs conv oyster 4 oz → per 3 oz": "Ralphs conv ostra 4 oz → por 3 oz", "Ralphs ref — no F4L match (Ralphs conv oyster 4 oz → per 3 oz)": "ref. Ralphs — sin equivalente en F4L (Ralphs conv ostra 4 oz → por 3 oz)", "only baby clamshell": "solo clamshell baby", "~25 bunches": "~25 manojos", "5-oz clamshell → per ½ lb": "clamshell de 5 oz → por ½ lb", "~50 lb": "~50 lb", "~6 cases": "~6 cajas", "green/red chard sub": "sust. acelga verde/roja", "green chard sub": "sust. acelga verde", "~75 bunches": "~75 manojos", "green leaf sub": "sust. hoja verde", "F4L conv ref — no Ralphs match (escarole sub)": "ref. conv F4L — sin equivalente en Ralphs (sust. escarola)", "escarole sub": "sust. escarola", "~10 cases": "~10 cajas", "organic butter lettuce": "lechuga butter orgánica", "Ralphs ref — no F4L match (organic butter lettuce)": "ref. Ralphs — sin equivalente en F4L (lechuga butter orgánica)", "any amount": "cualquier cantidad", "closest is sprouts (conv)": "lo más cercano: germinados (conv)", "~12": "~12", "~8": "~8", "~16": "~16", "sold per bunch only": "solo por manojo", "pool 20+ → $30/bag": "20+ en pool → $30/bolsa", "no per-lb beets": "sin betabel por lb", "1-lb bag sub": "sust. bolsa de 1 lb", "any amount OK": "cualquier cantidad", "pool 20+ → $25/bag": "20+ en pool → $25/bolsa", "bunch ≈ 1 lb": "manojo ≈ 1 lb", "~2 cases of 30": "~2 cajas de 30", "3-bulb pack converted": "paquete de 3 cabezas convertido", "~$0.50/bulb converted": "~$0.50/cabeza convertido", "~200 bunches": "~200 manojos", "~60 bunches": "~60 manojos", "S / M / L": "CH / M / G", "24-oz bag": "bolsa de 24 oz", "organic red sweet potato": "camote rojo orgánico", "orange sweet potato": "camote naranja", "Melissa's baby bonita sub": "sust. Melissa's baby bonita", "~1 lb each": "~1 lb c/u", "orange-flesh sub": "sust. pulpa naranja", "only 0.5-oz packets ($1.99)": "solo paquetes de 0.5 oz ($1.99)", "only potted plant / dried": "solo planta en maceta / seco", "only dried": "solo seco", "0.5-oz packet": "paquete de 0.5 oz", "~2 cases": "~2 cajas", "Ralphs ref — no F4L match (0.5-oz packet)": "ref. Ralphs — sin equivalente en F4L (paquete de 0.5 oz)", "~25 bundles": "~25 atados", "~10 cases (ECV)": "~10 cajas (ECV)", "no fresh organic": "sin orgánico fresco", "pasture-raised organic tier": "nivel de pastoreo orgánico", "free-range tier": "nivel free-range", "~40 dozen": "~40 docenas", "~250–300 dozen": "~250–300 docenas", "2.5 × $10.99/dz pasture-raised organic": "2.5 × $10.99/dz pastoreo orgánico", "2.5 × $6.99/dz free-range": "2.5 × $6.99/dz free-range", "~60 trays": "~60 charolas", "~30–50 dozen": "~30–50 docenas", "~50 dozen": "~50 docenas", "16-oz pack → per 14 oz": "paquete de 16 oz → por 14 oz", "org AP flour sub — no org whole wheat": "sust. harina AP org — sin trigo integral org", "5-lb whole wheat → per 4 lb": "trigo integral 5 lb → por 4 lb", "~50 in stock": "~50 disponibles", "scaled from $4.79/4 lb": "escalado de $4.79/4 lb", "scaled from $5.59/4 lb": "escalado de $5.59/4 lb", "~7 in stock": "~7 disponibles", "extrapolated from 32-oz bag": "extrapolado de bolsa de 32 oz", "16.5-oz fruit spread → per 4 oz": "conserva de 16.5 oz → por 4 oz", "18-oz preserves → per 4 oz": "conserva de 18 oz → por 4 oz", "~120 jars": "~120 frascos", "case of 12 required": "se requiere caja de 12", "12-oz organic $5.79 → per 16 oz": "12 oz orgánico $5.79 → por 16 oz", "12-oz bear $3.59 → per 16 oz": "osito de 12 oz $3.59 → por 16 oz", "12-oz organic jar": "frasco orgánico de 12 oz", "12-oz bear": "osito de 12 oz"};
+
+
+const FEE = 0;                    // hub fee excluded from these estimates
+const BOX_TARGET = 30;
+const ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID"; // ← create a free Formspree form and paste its ID
+
+let lang = 'en';
+
+// ── Spanish UI strings (English lives in the markup and is captured at load) ──
+const ES = {
+ eyebrow:"Saticoy Food Hub · Directo de las Granjas del Condado de Ventura",
+ h1:"Hoja de Pedido <em>Colectivo</em>",
+ sub:"Un pedido por club de compradores. Juntamos la demanda de los clubes del sur de California para completar cajas enteras de mayoreo de las granjas del hub en Saticoy, Oxnard, Santa Paula y la costa de Ventura. Todos los productores del Saticoy Food Hub cultivan orgánicamente.",
+ strip1:"100% Cultivo Orgánico", strip2:"Granjas Locales Pequeñas", strip3:"Precios: lista de julio",
+ strip4:"Refs. de tienda: Ralphs orgánico · Food 4 Less convencional",
+ howto:"<b>Solo coordinadores:</b> esta hoja envía los totales por club. Tu club primero toma los pedidos de sus propios miembros — cada miembro llena la hoja de pedido individual, que los junta automáticamente. Después envía aquí los totales combinados de tu club: número de cajas más los totales de productos que votaron tus miembros — <b>esos votos son los que forman la caja</b>. El hub vende por caja de mayoreo, así que las cantidades de todos los clubes se juntan para completar cajas; el precio por caja sale de esa cuenta: el costo total de la compra colectiva dividido entre el total de cajas. Los votos que no completan una caja se redondean, viajan en el pool entre clubes, o el agregador los recorta.",
+ h2ex:"Cajas de Ejemplo <small>Composiciones armadas con la lista de julio — carga una y escálala a tu club (cantidad por caja × número de cajas).</small>",
+ blabel:"Mostrar cajas de ejemplo vs:", borg:"Orgánico — Ralphs", bconv:"Convencional — Food 4 Less",
+ c1t:"La Caja del <em>Escéptico</em>",
+ c1w:"La que maximiza el ahorro: cada producto aquí le gana hasta a los precios convencionales de Food 4 Less — pimientos muy por debajo del precio de tienda, lechuga romana, jitomate heirloom a $3/lb, alcachofas, aguacates, arándanos. Contra Ralphs orgánico, la comparación justa para cultivo orgánico, la diferencia se duplica y más.",
+ c1l:"2 lb pimiento rojo · 2 lb pimiento verde · 1 pinta de arándanos · 3 lechugas romanas · 1 lechuga hoja verde · 2 lb pepino · 2 lb cebolla amarilla · 2 alcachofas · 2 lb aguacate Gwen · 1 lechuga Salanova · 2 lb jitomate heirloom · 1 menta",
+ c2t:"La Canasta <em>Latina</em>",
+ c2w:"Básicos de la cocina latina — pepino, lechuga romana, aguacates, limones, fresas, cilantro, pimientos, cebolla blanca, brócoli — con más peso en los productos donde las granjas le ganan hasta a la tienda de descuento. Cultivo orgánico, y la canasta completa sale más barata que Food 4 Less convencional.",
+ c2l:"2 lb pepino · 3 lechugas romanas · 2 lb aguacate Hass · 2 lb limón verde · 1 pinta de fresas · 2 cilantros · 2 lb pimiento verde · 1 lb pimiento rojo · 2 lb cebolla blanca · 1 lb brócoli",
+ c3t:"La Semanal de <em>Ventura</em>",
+ c3w:"Una semana completa de cocina diaria — papas, cebollas, hojas verdes, brócoli, elote, jitomates. Contra Ralphs orgánico, los básicos directos de la granja ganan. Contra el convencional de una tienda de descuento no, y el selector muestra esa diferencia sin maquillaje.",
+ c3l:"3 lb papa roja · 2 lb cebolla · 1 manojo de zanahoria · 1 manojo de kale · 1 lechuga romana · 2 lb brócoli · 1 apio · 2 lb jitomate roma · 2 cilantros · 2 lb calabacita · 1 manojo de espinaca · 3 elotes",
+ c4t:"El Pool de <em>Despensa</em>",
+ c4w:"Para esto existe el pool: el precio por caja de Heritage Honey ($5.83 el frasco de 1 lb vs. $7.72 el orgánico de Ralphs por 16 oz) exige comprar 12 frascos de una vez — ninguna familia lo hace sola, un pool sí. Los frascos de miel y los huevos de pastoreo le ganan a Ralphs orgánico; la mermelada artesanal y la harina de trigo criollo son un premium en cualquier comparación, con precios sin maquillaje.",
+ c4l:"1 miel de flores silvestres (1 lb) · 1 osito de miel de naranja · 1 miel cremosa de limón · 1 mermelada de fresa · 1 bolsa de harina Sonora Oro (4 lb) · 1 dz huevos multicolores",
+ perbox:"/caja est. a precio de granja", perbox2:"/caja est. a precio de granja", perbox3:"/caja est. a precio de granja", perbox4:"/caja est. a precio de granja",
+ load:"Cargar esta caja", load2:"Cargar esta caja", load3:"Cargar esta caja", load4:"Cargar esta caja",
+ exnote:"Precios por caja a tarifas de granja. Precios de tienda recopilados en julio de 2026: orgánico en Ralphs (donde Ralphs no tiene versión orgánica, se usa su precio convencional y se marca por producto) y convencional en Food 4 Less (precio regular sin promoción, la versión estándar más barata). Donde una tienda no tiene equivalente, se usa el precio de la otra tienda como referencia y se marca. Todos los precios de tienda están normalizados a las unidades del hub — conversiones y sustituciones anotadas por producto en la tabla. Los productos que ninguna tienda vende se cuentan a precio de granja, sin reclamar ahorro ni premium. Las cantidades mostradas son por caja — carga una como referencia de composición y escálala a tu club en la tabla de abajo.",
+ h2club:"Tu Club de Compradores",
+ lclub:"Club de compradores", oclub:"Elige tu club…", oother:"Otro / club nuevo (anótalo en Notas)",
+ lhood:"Colonia / ciudad", lname:"Nombre del coordinador", lemail:"Correo del coordinador",
+ lphone:"Teléfono <small>(para coordinar el día de entrega)</small>",
+ lday:"Día preferido de entrega / recolección", dwed:"Miércoles", dfri:"Viernes", dsat:"Sábado", dflex:"Flexible",
+ h2boxes:"Cajas",
+ lboxes:"Cajas pedidas <small>(total del club — define el número de cajas y el presupuesto; no se suma al total del contenido)</small>",
+ lrate:"Tarifa por caja para tu cuenta <small>($/caja — escala solidaria de $15–$60, mediana $30; el costo real depende del pedido final del pool)</small>",
+ lcollected:"Total recaudado por cajas <small>($ — lo que realmente pagaron tus miembros; se usa para el balance de presupuesto de abajo)</small>",
+ h2cat:"Contenido de la Caja — Totales Votados por tus Miembros <small>Todos los productos son de cultivo orgánico de las granjas del hub. Se muestran ambas referencias de tienda por producto.</small>",
+ ch1:"Producto", ch2:"Precio de granja", ch3:"Caja de mayoreo", ch4:"Orgánico (Ralphs)", ch5:"Conv (F4L)", ch6:"Cant.",
+ asummary:"Extras — Pagar Precio Individual para Incluirlo de Todos Modos",
+ anote:"Para productos que recibieron votos pero <b>no completaron una caja entera</b>: los miembros que aún los quieran pueden apuntarse aquí a la tarifa por unidad de la granja, agregados a su caja específica. Estas cantidades quedan fuera de la cuenta del pool de cajas y de las cifras de ahorro.",
+ h2math:"Cuentas del Pedido y Ahorros",
+ slip1h:"Nota de Empaque — cada renglón, sin totales ocultos",
+ m1:"Contenido de la caja a tarifas por unidad de granja",
+ m2:"Contenido con las cajas enteras que tu club completa solo <small>(los sobrantes se estiman a tarifa por unidad, pendientes del pool)</small>",
+ m3:"Ahorro por cajas que tu club desbloquea solo",
+ m4:"Extras a precio individual (opcionales, no completaron caja)",
+ m5:"Total estimado del contenido (contenido + extras — las cajas se presupuestan aparte)",
+ m6:"Precio implícito por caja — total del contenido ÷ cajas",
+ m7:"Dinero recaudado por cajas (capturado arriba)",
+ m8:"Balance del presupuesto de cajas (recaudado − costo de cajas)",
+ slip2h:"Comparación de Tienda — contenido de la caja, ambas bases",
+ s1:"Valor de tienda — Ralphs orgánico (julio 2026)",
+ s2:"Valor de tienda — Food 4 Less convencional (julio 2026)",
+ s3:"Costo directo de granja",
+ s4:"Cajas enteras de mayoreo que tu club completa solo",
+ s5:"Unidades viajando en el pool entre clubes (cajas parciales)",
+ s6:"Vs Ralphs orgánico, a tarifas de granja",
+ s7:"Vs Food 4 Less convencional, a tarifas de granja",
+ slipfoot:"Esos votos forman la caja: el precio implícito por caja es el costo del contenido dividido entre tu número de cajas — compáralo con la tarifa que cobras en la escala solidaria. El hub vende por caja de mayoreo: las cajas enteras que tu club completa quedan aseguradas; las parciales viajan en el pool entre clubes, y el agregador confirma, redondea o recorta lo que el pool no complete. Referencias de tienda (julio 2026): orgánico en Ralphs — donde no hay versión orgánica se usa su precio convencional y se marca por producto; convencional en Food 4 Less — precio regular sin promoción, la versión estándar más barata. Donde una tienda no tiene equivalente, el precio de la otra tienda lo sustituye y se marca. Todos los precios de tienda están convertidos a las unidades del hub, con notas de sustitución y conversión por producto en la tabla. Los productos que ninguna tienda vende se cuentan a precio de granja, sin reclamar ahorro ni premium. Una cifra negativa significa que esa tienda es más barata en esta mezcla — la comparación corre en ambos sentidos. Los niveles de mayoreo de Osorio (20+ cajas) los aplica el agregador cuando el pool entre clubes los alcanza.",
+ lnotes:"Notas <small>Cualquier cosa que el agregador deba saber (¿aceptan sustituciones? ¿restricciones de recolección? ¿planes para el excedente?)</small>",
+ msgok:"Pedido recibido. Los totales de tu club ya están en el pool — el agregador confirmará por correo los precios finales por caja, la factura y tu ventana de entrega.",
+ msgerr:"El pedido no se envió. Revisa que el correo del coordinador esté completo e inténtalo de nuevo. Si sigue fallando, manda tus totales al agregador directamente por correo.",
+ foot:"Precios de granja: lista de productos de julio del Saticoy Food Hub. Todos los productores del Saticoy Food Hub cultivan orgánicamente (King &amp; King Ranch es orgánico certificado). Las cuotas del hub no están incluidas en estas estimaciones y las factura el agregador si aplican. Referencias de tienda recopiladas en julio de 2026 — orgánico: Ralphs (se usa el convencional de Ralphs, marcado, donde no hay orgánico); convencional: Food 4 Less (regular sin promoción, la versión estándar más barata); donde una tienda no tiene equivalente, el precio de la otra lo sustituye, marcado por producto. Todos los precios de tienda normalizados a las unidades del hub; sustituciones y conversiones de empaque anotadas por producto. Cantidades limitadas según se indica por producto — el agregador confirma disponibilidad. Impulsado por la red de clubes de compradores.",
+ tb1:"Cajas", tb2:"presupuesto", tb3:"Productos", tb4:"Total contenido", tb5:"Vs orgánico", tb6:"Vs convencional",
+ send:"Enviar pedido del club",
+ barnote:"Total del contenido = contenido votado con las cajas enteras de tu club + extras opcionales. El presupuesto de cajas (cajas × tarifa) se lleva aparte para el conteo de participantes y el dinero recaudado. La cuenta completa renglón por renglón está en la Nota de Empaque de arriba."
+};
+
+// dynamic-string templates
+const TXT = {
+ en: {
+  boxesLabel:(n,r)=>`Boxes: ${n} × ${r} (box budget)`,
+  aSum:(n,v)=>`${n} items · ${v}`,
+  basisShort:{org:'Ralphs organic',conv:'Food 4 Less conventional'},
+  save:(v,p)=>`save ${v} (${p}%)`, prem:v=>`${v} above — the farm-direct premium`,
+  at:'at', perUnitOnly:u=>`sold per ${u}`, caseRate:u=>`/${u} case rate`, per:u=>`per ${u}`,
+  fullCases:(c,v,u,r)=>`✓ <b>${c} full case${c>1?'s':''}</b> (${v} ${u}) — locked at the ${r} case rate.`,
+  unlocked:v=>` Your club saves <b>${v}</b> vs the per-unit rate.`,
+  partial:(c,r,u)=>c>0?`<b>${c} full case${c>1?'s':''} + ${r} ${u}</b> riding the cross-club pool.`:'',
+  toward:(r,Q,u)=>`<b>${r} of ${Q} ${u}</b> toward a wholesale case — riding the cross-club pool.`,
+  roundup:(cs,same,r,ind,tot,need,u,svg)=>` ⚠ <b>Round up:</b> a full case (${cs}) costs ${same?'the same as':'LESS than'} your ${r} × ${ind} = ${tot} — take ${need} more ${u} and guarantee the case${svg?', saving '+svg:''}.`,
+  needMore:(need,u,net)=>` <b>${need} more ${u}</b> across the pool fills the case; filling it yourselves costs <b>+${net}</b> net. If the pool falls short, the aggregator rounds up or trims.`,
+  sending:'Sending…', send:'Submit club order', dash:'—'
+ },
+ es: {
+  boxesLabel:(n,r)=>`Cajas: ${n} × ${r} (presupuesto de cajas)`,
+  aSum:(n,v)=>`${n} productos · ${v}`,
+  basisShort:{org:'Ralphs orgánico',conv:'Food 4 Less convencional'},
+  save:(v,p)=>`ahorras ${v} (${p}%)`, prem:v=>`${v} arriba — el premium de granja directa`,
+  at:'en', perUnitOnly:u=>`se vende por ${u}`, caseRate:u=>`/${u} tarifa de caja`, per:u=>`por ${u}`,
+  fullCases:(c,v,u,r)=>`✓ <b>${c} caja${c>1?'s':''} entera${c>1?'s':''}</b> (${v} ${u}) — asegurada${c>1?'s':''} a la tarifa de caja de ${r}.`,
+  unlocked:v=>` Tu club ahorra <b>${v}</b> vs la tarifa por unidad.`,
+  partial:(c,r,u)=>c>0?`<b>${c} caja${c>1?'s':''} entera${c>1?'s':''} + ${r} ${u}</b> viajando en el pool entre clubes.`:'',
+  toward:(r,Q,u)=>`<b>${r} de ${Q} ${u}</b> hacia una caja de mayoreo — viajando en el pool entre clubes.`,
+  roundup:(cs,same,r,ind,tot,need,u,svg)=>` ⚠ <b>Redondea:</b> una caja entera (${cs}) cuesta ${same?'lo mismo que':'MENOS que'} tus ${r} × ${ind} = ${tot} — toma ${need} ${u} más y asegura la caja${svg?', ahorrando '+svg:''}.`,
+  needMore:(need,u,net)=>` <b>${need} ${u} más</b> en el pool completan la caja; completarla ustedes solos cuesta <b>+${net}</b> neto. Si el pool no alcanza, el agregador redondea o recorta.`,
+  sending:'Enviando…', send:'Enviar pedido del club', dash:'—'
+ }
+};
+const T = () => TXT[lang];
+const dispName = n => lang === 'es' ? (NAME_ES[n] || n) : n;
+const dispUnit = u => lang === 'es' ? (UNIT_ES[u] || u) : u;
+const dispNote = s => !s ? '' : (lang === 'es' ? (NOTE_ES[s] || s) : s);
+const dispCat  = c => lang === 'es' ? (CAT_ES[c] || c) : c;
+
+// masthead sunburst rays
+(() => {
+  const g = document.getElementById('rays');
+  if (!g) return;
+  let d = '';
+  for (let i = 0; i < 36; i++) {
+    const a = i * 10 * Math.PI / 180, w = 2.6 * Math.PI / 180;
+    const x1 = 300 + 44 * Math.cos(a - w), y1 = 150 + 44 * Math.sin(a - w);
+    const x2 = 300 + 44 * Math.cos(a + w), y2 = 150 + 44 * Math.sin(a + w);
+    const x3 = 300 + 340 * Math.cos(a + w * 2.4), y3 = 150 + 340 * Math.sin(a + w * 2.4);
+    const x4 = 300 + 340 * Math.cos(a - w * 2.4), y4 = 150 + 340 * Math.sin(a - w * 2.4);
+    d += `M${x1} ${y1} L${x2} ${y2} L${x3} ${y3} L${x4} ${y4} Z `;
+  }
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', d);
+  g.appendChild(p);
+})();
+
+const catalog = document.getElementById('catalog');
+const info = {}; // name -> {unit, ind, cs, q, extra, org, onote, conv, cnote, farm, avail}
+const fmt = n => '$' + n.toFixed(2);
+const basis = () => document.querySelector('input[name="basis"]:checked').value; // example crates only
+const retailEq = (p, b) => { const r = (b === 'org' ? p.org : p.conv); return r != null ? r : p.ind; };
+
+// Build catalog structure once; text is filled per-language by fillCatalogText()
+// Row format: [name, unit, ind, case, q, extra, org, onote, conv, cnote, farm, avail]
+for (const [cat, items] of Object.entries(PRODUCTS)) {
+  const h = document.createElement('div'); h.className = 'cat';
+  const h3 = document.createElement('h3'); h3.dataset.cat = cat; h.appendChild(h3);
+  catalog.appendChild(h);
+  for (const [name, unit, ind, cs, q, extra, org, onote, conv, cnote, farm, avail] of items) {
+    info[name] = { unit, ind, cs, q, extra, org, onote, conv, cnote, farm, avail };
+    const row = document.createElement('div'); row.className = 'row'; row.dataset.name = name;
+    const id = 'q_' + name.replace(/\W+/g, '_');
+    row.innerHTML =
+      `<div class="pname"><label for="${id}"></label><small></small></div>
+       <div class="price ind"></div>
+       <div class="price bulk"></div>
+       <div class="retail org"></div>
+       <div class="retail conv"></div>
+       <input class="qty" id="${id}" type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-name="${name}" data-unit="${unit}" aria-label="${name}">
+       <div class="bulkstatus" role="status"></div>`;
+    catalog.appendChild(row);
+  }
+}
+
+// slim add-on rows
+const addonsCatalog = document.getElementById('addons-catalog');
+for (const items of Object.values(PRODUCTS)) {
+  for (const [name, unit, ind] of items) {
+    const id = 'a_' + name.replace(/\W+/g, '_');
+    const row = document.createElement('div'); row.className = 'arow'; row.dataset.name = name;
+    row.innerHTML =
+      `<div class="pname"><label for="${id}"></label><small></small></div>
+       <div class="price"><b>${fmt(ind)}</b><span class="au"></span></div>
+       <input class="qty aqty" id="${id}" type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-name="${name}" data-unit="${unit}" aria-label="${name}">`;
+    addonsCatalog.appendChild(row);
+  }
+}
+
+function fillCatalogText() {
+  document.querySelectorAll('#catalog .cat h3').forEach(h3 => { h3.textContent = dispCat(h3.dataset.cat); });
+  document.querySelectorAll('#catalog .row').forEach(row => {
+    const p = info[row.dataset.name];
+    const u = dispUnit(p.unit);
+    row.querySelector('.pname label').textContent = dispName(row.dataset.name);
+    row.querySelector('.pname small').innerHTML =
+      `<span class="farm">${p.farm}</span>${p.avail ? ' · ' + dispNote(p.avail) : ''}`;
+    row.querySelector('.price.ind').innerHTML = `<b>${fmt(p.ind)}</b>/${u}`;
+    row.querySelector('.price.bulk').innerHTML = p.cs != null
+      ? `${fmt(p.cs)} · ${p.q} ${u}<small class="perunit">${fmt(p.cs / p.q)}${T().caseRate(u)}</small>${p.extra ? `<span class="note">${dispNote(p.extra)}</span>` : ''}`
+      : `<span style="color:#9a9d90">${T().perUnitOnly(u)}</span>${p.extra ? `<span class="note">${dispNote(p.extra)}</span>` : ''}`;
+    const refCell = (price, note, tag) =>
+      `<span class="rb">${tag}: </span>` + (price != null ? `${fmt(price)}/${u}` : '—') + (note ? `<small>${dispNote(note)}</small>` : '');
+    row.querySelector('.retail.org').innerHTML = refCell(p.org, p.onote, lang === 'es' ? 'Org' : 'Org');
+    row.querySelector('.retail.conv').innerHTML = refCell(p.conv, p.cnote, 'Conv');
+  });
+  document.querySelectorAll('#addons-catalog .arow').forEach(row => {
+    const p = info[row.dataset.name];
+    row.querySelector('.pname label').textContent = dispName(row.dataset.name);
+    row.querySelector('.pname small').textContent = T().per(dispUnit(p.unit));
+    row.querySelector('.au').textContent = '/' + dispUnit(p.unit);
+  });
+}
+
+const num = id => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+
+function totals() {
+  let farm = 0, own = 0, retailOrg = 0, retailConv = 0, items = 0;
+  document.querySelectorAll('.qty:not(.aqty)').forEach(qEl => {
+    const v = Math.max(0, parseInt(qEl.value) || 0);
+    if (!v) return;
+    const p = info[qEl.dataset.name];
+    items += v;
+    farm += v * p.ind;
+    retailOrg += v * retailEq(p, 'org');
+    retailConv += v * retailEq(p, 'conv');
+    if (p.cs != null) {
+      const cases = Math.floor(v / p.q), r = v % p.q;
+      own += cases * p.cs + (r > 0 ? Math.min(r * p.ind, p.cs) : 0);
+    } else own += v * p.ind;
+  });
+  return { farm, own, retailOrg, retailConv, items };
+}
+
+function setSave(id, save) {
+  const el = document.getElementById(id);
+  el.textContent = (save < 0 ? '−' : '') + fmt(Math.abs(save));
+  el.className = save < 0 ? 'neg' : 'pos';
+}
+
+function tally() {
+  const { farm, own, retailOrg, retailConv, items } = totals();
+  let casesFilled = 0, poolUnits = 0;
+  const t = T();
+
+  document.querySelectorAll('.qty:not(.aqty)').forEach(qEl => {
+    const v = Math.max(0, parseInt(qEl.value) || 0);
+    qEl.classList.toggle('has-qty', v > 0);
+    const bs = qEl.nextElementSibling;
+    const p = info[qEl.dataset.name], u = dispUnit(qEl.dataset.unit);
+    if (!v || p.cs == null) { bs.className = 'bulkstatus'; bs.innerHTML = ''; return; }
+    const Q = p.q, cases = Math.floor(v / Q), r = v % Q, perU = p.cs / Q;
+    casesFilled += cases; poolUnits += r;
+    if (r === 0) {
+      const unlocked = cases * (Q * p.ind - p.cs);
+      bs.innerHTML = t.fullCases(cases, v, u, fmt(perU) + '/' + u) + (unlocked > 0.005 ? t.unlocked(fmt(unlocked)) : '');
+      bs.className = 'bulkstatus on full';
+    } else {
+      const need = Q - r, roundUpNet = p.cs - r * p.ind;
+      let html = cases > 0 ? t.partial(cases, r, u) : t.toward(r, Q, u);
+      if (roundUpNet <= 0.005) {
+        html += t.roundup(fmt(p.cs), Math.abs(roundUpNet) < 0.005, r, fmt(p.ind), fmt(r * p.ind), need, u, roundUpNet < -0.005 ? fmt(-roundUpNet) : '');
+      } else {
+        html += t.needMore(need, u, fmt(roundUpNet));
+      }
+      bs.innerHTML = html;
+      bs.className = 'bulkstatus on';
+    }
+  });
+
+  let extras = 0, extraCount = 0;
+  document.querySelectorAll('.aqty').forEach(qEl => {
+    const v = Math.max(0, parseInt(qEl.value) || 0);
+    qEl.classList.toggle('has-qty', v > 0);
+    extras += v * info[qEl.dataset.name].ind; extraCount += v;
+  });
+
+  const clubTotal = own + extras;
+  const saveOrg = retailOrg - farm;
+  const saveConv = retailConv - farm;
+
+  const boxes = Math.floor(num('boxes')), rate = num('boxrate') || BOX_TARGET, collected = num('collected');
+  const boxesCost = boxes * rate, balance = collected - boxesCost;
+
+  document.getElementById('a-sum').textContent = t.aSum(extraCount, fmt(extras));
+  document.getElementById('t-boxes').textContent = boxes;
+  document.getElementById('t-boxcost').textContent = fmt(boxesCost);
+  document.getElementById('t-items').textContent = items;
+  document.getElementById('t-total').textContent = fmt(clubTotal);
+  document.getElementById('t-save-org').textContent = (saveOrg < 0 ? '−' : '') + fmt(Math.abs(saveOrg));
+  document.getElementById('t-save-conv').textContent = (saveConv < 0 ? '−' : '') + fmt(Math.abs(saveConv));
+
+  document.getElementById('m-boxes-label').textContent = t.boxesLabel(boxes, fmt(rate));
+  document.getElementById('m-boxes').textContent = fmt(boxesCost);
+  document.getElementById('m-farm').textContent = fmt(farm);
+  document.getElementById('m-own').textContent = fmt(own);
+  document.getElementById('m-ownsave').textContent = '−' + fmt(Math.max(0, farm - own));
+  document.getElementById('m-extras').textContent = fmt(extras);
+  document.getElementById('m-total').textContent = fmt(clubTotal);
+  document.getElementById('m-perbox').textContent = boxes > 0 ? fmt(clubTotal / boxes) : t.dash;
+  document.getElementById('m-collected').textContent = fmt(collected);
+  const bal = document.getElementById('m-balance');
+  bal.textContent = (balance < 0 ? '−' : '+') + fmt(Math.abs(balance));
+  bal.classList.toggle('neg', balance < 0);
+
+  document.getElementById('s-retail-org').textContent = fmt(retailOrg);
+  document.getElementById('s-retail-conv').textContent = fmt(retailConv);
+  document.getElementById('s-farm').textContent = fmt(farm);
+  document.getElementById('s-cases').textContent = casesFilled;
+  document.getElementById('s-pool-units').textContent = poolUnits;
+  setSave('s-save-org', saveOrg);
+  setSave('s-save-conv', saveConv);
+
+  return { farm, own, retailOrg, retailConv, items, extras, clubTotal, boxes, rate, boxesCost, collected, casesFilled, poolUnits };
+}
+document.addEventListener('input', e => { if (e.target.matches('.qty,.aqty,.qty-boxes')) tally(); });
+
+// example-crate cards follow the selected basis (toggle affects the crates only)
+function updateExamples() {
+  const b = basis(), t = T();
+  for (const [k, d] of Object.entries(EXDATA)) {
+    const retail = d[b], save = retail - d.cost;
+    const el = document.getElementById('ex-' + k + '-ref');
+    if (!el) continue;
+    el.innerHTML = save >= 0
+      ? `<b>${fmt(retail)}</b> ${t.at} ${t.basisShort[b]} · <span class="sv">${t.save(fmt(save), Math.round(save / retail * 100))}</span>`
+      : `<b>${fmt(retail)}</b> ${t.at} ${t.basisShort[b]} · <span class="prem">${t.prem(fmt(-save))}</span>`;
+  }
+}
+document.querySelectorAll('input[name="basis"]').forEach(r => r.addEventListener('change', updateExamples));
+
+// ── language switching ──
+const EN = {};
+document.querySelectorAll('[data-i18n]').forEach(el => { EN[el.dataset.i18n] = el.innerHTML; });
+function applyLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  document.getElementById('lang-en').classList.toggle('on', l === 'en');
+  document.getElementById('lang-es').classList.toggle('on', l === 'es');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    const s = l === 'es' ? ES[k] : EN[k];
+    if (s != null) el.innerHTML = s;
+  });
+  fillCatalogText();
+  tally();
+  updateExamples();
+}
+document.getElementById('lang-en').addEventListener('click', () => applyLang('en'));
+document.getElementById('lang-es').addEventListener('click', () => applyLang('es'));
+
+const form = document.getElementById('agg-form');
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const ok = document.getElementById('msg-ok'), err = document.getElementById('msg-err');
+  ok.classList.remove('on'); err.classList.remove('on');
+  if (!form.reportValidity()) return;
+  if (form.elements['_gotcha'].value) return; // honeypot
+
+  const t = tally();
+  const data = {
+    _subject: `SFH club order: ${form.elements['Buyers Club'].value} — ${t.boxes} boxes, ${t.items} items`,
+    'Language used': lang === 'es' ? 'Español' : 'English',
+  };
+  new FormData(form).forEach((v, k) => { if (v !== '' && k !== '_gotcha' && k !== 'basis') data[k] = v; });
+
+  const lines = [];
+  document.querySelectorAll('.qty:not(.aqty)').forEach(qEl => {
+    const v = Math.max(0, parseInt(qEl.value) || 0);
+    if (v > 0) {
+      const p = info[qEl.dataset.name];
+      data[qEl.dataset.name] = `${v} ${qEl.dataset.unit}`;
+      lines.push(`${v} × ${qEl.dataset.name} (${qEl.dataset.unit}) @ ${fmt(p.ind)} — ${p.farm}`);
+    }
+  });
+  data['Order Summary'] = lines.length ? lines.join('\n') : 'Boxes only — no items';
+  data['Boxes math'] = `${t.boxes} × ${fmt(t.rate)} = ${fmt(t.boxesCost)} (collected: ${fmt(t.collected)})`;
+  data['Contents: farm / with own cases'] = `${fmt(t.farm)} / ${fmt(t.own)}`;
+  data['Cases filled / pool units'] = `${t.casesFilled} / ${t.poolUnits}`;
+
+  const extraLines = [];
+  document.querySelectorAll('.aqty').forEach(qEl => {
+    const v = Math.max(0, parseInt(qEl.value) || 0);
+    if (v > 0) extraLines.push(`${v} × ${qEl.dataset.name} (${qEl.dataset.unit}) @ ${fmt(info[qEl.dataset.name].ind)} individual`);
+  });
+  data['Add-Ons (opt-in, individual price)'] = extraLines.length ? extraLines.join('\n') : 'None';
+  data['Estimated contents total'] = fmt(t.clubTotal);
+  data['Store value of contents (Ralphs organic / Food 4 Less conventional)'] = `${fmt(t.retailOrg)} / ${fmt(t.retailConv)}`;
+
+  const btn = document.getElementById('send-btn');
+  btn.disabled = true; btn.textContent = T().sending;
+  try {
+    const res = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) throw new Error();
+    ok.classList.add('on');
+    form.reset(); tally(); updateExamples();
+    ok.scrollIntoView({ block: 'center' });
+  } catch {
+    err.classList.add('on');
+    err.scrollIntoView({ block: 'center' });
+  } finally {
+    btn.disabled = false; btn.textContent = lang === 'es' ? ES.send : EN.send;
+  }
+});
+
+document.querySelectorAll('.exload').forEach(btn => btn.addEventListener('click', () => {
+  const ex = EXAMPLES[btn.dataset.ex];
+  document.querySelectorAll('.qty:not(.aqty)').forEach(qEl => {
+    qEl.value = ex[qEl.dataset.name] != null ? ex[qEl.dataset.name] : '';
+  });
+  tally();
+  document.getElementById('catalog').scrollIntoView({ block: 'start', behavior: 'smooth' });
+}));
+
+fillCatalogText();
+tally();
+updateExamples();
+</script>
+</body>
+</html>
